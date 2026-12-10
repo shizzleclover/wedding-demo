@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate check-in</title>
+<meta name="claude:search" content="Gate check-in screen for ushers at a wedding. Shows the checked-in count, a camera viewfinder for scanning guests' entry passes, a large valid, already-used or invalid result, and a name search fallback. Demo with sample data.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Jost:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#1C1214;color:#F6F1E8;font:16px/1.5 Jost,system-ui,sans-serif;display:flex;justify-content:center}
+.wrap{width:100%;max-width:440px;padding:22px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
+.vf{position:relative;height:290px;border-radius:20px;background:#2D2124;display:flex;align-items:center;justify-content:center;color:#B9ABA3;font-size:15px}
+.vf i{position:absolute;width:40px;height:40px;border:0 solid #E9C98F}
+.res{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px;transition:background .25s}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;min-height:44px;border-radius:999px;border:1px solid #4A3A3E;background:transparent;color:#F6F1E8;font:600 14px Jost,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:#E9C98F}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #E9C98F;outline-offset:2px}
+input{min-height:50px;padding:0 16px;border:1px solid #4A3A3E;border-radius:12px;background:#2D2124;color:#F6F1E8;font:16px Jost,sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div><div style="font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Gate check-in</div><div style="font:30px/1.1 'Pinyon Script',cursive">Lorem &amp; Ipsum</div></div>
+    <div style="text-align:right"><div style="font-size:26px;font-weight:700"><span id="cnt">212</span><span style="font-size:15px;color:#B9ABA3;font-weight:500"> / 500</span></div><div style="font-size:13px;color:#B9ABA3">checked in</div></div>
+  </div>
+  <div class="vf">
+    <i style="top:45px;left:70px;border-top-width:4px;border-left-width:4px;border-radius:10px 0 0 0"></i>
+    <i style="top:45px;right:70px;border-top-width:4px;border-right-width:4px;border-radius:0 10px 0 0"></i>
+    <i style="bottom:45px;left:70px;border-bottom-width:4px;border-left-width:4px;border-radius:0 0 0 10px"></i>
+    <i style="bottom:45px;right:70px;border-bottom-width:4px;border-right-width:4px;border-radius:0 0 10px 0"></i>
+    Point the camera at the guest's pass
+  </div>
+  <div class="res" id="res" aria-live="polite">
+    <div style="display:flex;align-items:center;gap:10px"><div id="mk" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px"></div><div id="hd" style="font-size:22px;font-weight:700"></div></div>
+    <div id="nm" style="font-size:17px;font-weight:600"></div><div id="dt" style="font-size:15px"></div>
+  </div>
+  <div class="tabs" role="group" aria-label="Preview a scan result"><button data-r="ok" aria-pressed="true">Valid</button><button data-r="used" aria-pressed="false">Used</button><button data-r="bad" aria-pressed="false">Invalid</button></div>
+  <label style="margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500;color:#E9C98F">Phone dead? Search by name or number<input type="search" placeholder="e.g. Lorem or 0803..."></label>
+  <p style="margin:0;font-size:13px;color:#B9ABA3;text-align:center">Demo screen with sample data. Tap the buttons to preview each scan result.</p>
+</div>
+<script>
+{
+const R = {
+  ok: { bg: '#CDEBD4', fg: '#0F3D1F', mk: '✓', hd: 'Welcome', nm: 'Lorem Ipsum', dt: 'Valid pass. Checked in just now.', v: 40 },
+  used: { bg: '#F8DDB0', fg: '#4A2A00', mk: '!', hd: 'Already checked in', nm: 'Lorem Ipsum', dt: 'Scanned at 4:12 PM at Gate A. Do not admit again.', v: [60, 50, 60] },
+  bad: { bg: '#F6C9C9', fg: '#5A0E0E', mk: '×', hd: 'Not on the list', nm: 'Unknown code', dt: 'This pass is invalid or was revoked by the couple.', v: [160] }
+};
+const el = (id) => document.getElementById(id);
+const set = (k, vib) => {
+  const r = R[k];
+  el('res').style.background = r.bg; el('res').style.color = r.fg;
+  el('mk').style.background = r.fg; el('mk').style.color = r.bg; el('mk').textContent = r.mk;
+  el('hd').textContent = r.hd; el('nm').textContent = r.nm; el('dt').textContent = r.dt;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === k)));
+  if (vib) { try { if (navigator.vibrate) navigator.vibrate(r.v); } catch (e) {} }
+  if (vib && k === 'ok') el('cnt').textContent = Number(el('cnt').textContent) + 1;
+};
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => set(b.dataset.r, true)));
+set('ok', false);
+}
+</script>
+</body>
+</html>

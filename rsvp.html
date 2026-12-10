@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSVP · Lorem &amp; Ipsum</title>
+<meta name="claude:search" content="RSVP page for a wedding invitation site. Guests enter their name and phone, say if they will attend and leave a note, then receive a gold-edged entry pass with a QR code they can tilt. Also lets guests find a lost pass. Sample couple and dummy text.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--linen:#F2E6D3;--paper:#FFFCF6;--wine:#5E1A2B;--wine-d:#3E0F1C;--gold:#C9A97A;--muted:#6E4A44;--soft:#8A3A2E}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--linen);color:var(--wine-d);font:16px/1.6 Jost,system-ui,sans-serif;display:flex;justify-content:center}
+.wrap{width:100%;max-width:440px;padding:20px 20px 32px;display:flex;flex-direction:column}
+h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(34px,9vw,42px);line-height:1.05;margin:4px 0 0;text-wrap:balance}
+em{font-style:italic}
+.label{margin:0;font-family:Fraunces,serif;font-style:italic;font-size:17px;color:var(--soft)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15px}
+input{min-height:50px;padding:0 14px;border:1px solid #D9C6A8;border-radius:4px;background:var(--paper);font:16px Jost,sans-serif;color:var(--wine-d)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:4px;border:0;background:var(--wine);color:var(--paper);font:500 16px Jost,sans-serif;text-decoration:none;cursor:pointer;width:100%}
+.ghost{background:transparent;color:var(--wine);min-height:44px}
+.pick{display:flex;gap:10px}
+.pick button{flex:1;min-height:50px;border-radius:4px;border:1px solid #D9C6A8;background:var(--paper);color:var(--wine-d);font:500 15px Jost,sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.screen{display:flex;flex-direction:column;gap:18px;flex:1;margin-top:22px}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px}
+.err{margin:0;color:#9B1C1C;font-size:14px}
+@keyframes flipin{from{opacity:0;transform:perspective(900px) rotateY(-170deg) scale(.85)}to{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
+.flip{animation:flipin 1.2s cubic-bezier(.2,.8,.2,1) both;perspective:900px}
+.pass{position:relative;border-radius:10px;border:2px solid transparent;background:linear-gradient(var(--wine),var(--wine)) padding-box,linear-gradient(135deg,#F7E7C1,#9C7A3C,#F3DCA8,#8A6A30) border-box;color:var(--paper);padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;touch-action:none;will-change:transform}
+.sheen{position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,240,210,.3) 50%,rgba(255,255,255,0) 65%);background-size:260% 100%}
+.qr{width:184px;height:184px;padding:12px;background:#fff;border-radius:8px;display:grid;grid-template-columns:repeat(21,minmax(0,1fr))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <a href="index.html" style="font-weight:500;color:var(--wine)">Back to the invitation</a>
+    <div style="font:32px/1 'Pinyon Script',cursive">L&amp;I</div>
+  </div>
+
+  <form class="screen" id="form" novalidate>
+    <div><p class="label">Kindly respond</p><h1>Will you celebrate <em>with us?</em></h1></div>
+    <label>Full name<input id="name" autocomplete="name" placeholder="As it should appear on your pass"></label>
+    <label>Phone number<input id="phone" type="tel" autocomplete="tel" placeholder="080..."><span style="font-weight:400;font-size:14px;color:var(--muted)">One RSVP per number. You will use it to find your pass later.</span></label>
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font-weight:500;font-size:15px">Will you attend?</span>
+      <div class="pick"><button type="button" id="yes" aria-pressed="true">Joyfully, yes</button><button type="button" id="no" aria-pressed="false">Sadly, no</button></div></div>
+    <label>A note for the couple<input id="note" placeholder="Wishes, prayers... (optional)"></label>
+    <p class="err" id="err" hidden>Please add your name and phone number.</p>
+    <div class="foot"><button class="btn" type="submit">Send RSVP</button><button class="btn ghost" type="button" id="toFind">Already responded? Find my pass</button></div>
+  </form>
+
+  <form class="screen" id="find" hidden novalidate>
+    <div><p class="label">Lost your pass?</p><h1>Find my <em>entry pass</em></h1><p style="margin:10px 0 0;color:var(--muted)">Enter the phone number and first name you used to RSVP.</p></div>
+    <label>Phone number<input type="tel" placeholder="080..."></label>
+    <label>First name<input placeholder="First name"></label>
+    <div class="foot"><button class="btn" type="submit">Show my pass</button><button class="btn ghost" type="button" id="toForm">Not responded yet? RSVP</button></div>
+  </form>
+
+  <div class="screen" id="thanks" hidden style="justify-content:center;text-align:center;align-items:center">
+    <h1>We will <em>miss you</em></h1>
+    <p style="margin:0;color:var(--muted)">Thank you for letting us know. Changed your mind? You can respond again while seats are open.</p>
+    <button class="btn ghost" type="button" id="again" style="width:auto;padding:0 20px">Back to RSVP</button>
+  </div>
+
+  <div class="screen" id="passView" hidden>
+    <div class="flip"><div class="pass" id="pass">
+      <p style="margin:0;font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Entry pass, admits one</p>
+      <div style="font:40px/1.1 'Pinyon Script',cursive">Lorem &amp; Ipsum</div>
+      <div class="qr" id="qr" role="img" aria-label="Entry QR code"></div>
+      <div style="font:500 22px Fraunces,serif" id="guest">Lorem Ipsum</div>
+      <div style="font-size:15px;color:#E9C98F;font-weight:500">Code LI-7K2Q</div>
+      <div style="font-size:14px;line-height:1.5;color:#EBD3BE">Saturday, Lorem Ipsum · Tempor Event Centre<br>Show this at the gate</div>
+      <div class="sheen" id="sheen" aria-hidden="true"></div>
+    </div></div>
+    <p style="margin:0;font-size:15px;color:var(--muted);text-align:center">Tilt it, it is yours. Screenshot it now: one pass, one person, and it stops working once scanned.</p>
+    <div class="foot"><a class="btn" href="index.html">Back to the invitation</a></div>
+  </div>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+const show = (id) => { ['form', 'find', 'thanks', 'passView'].forEach((s) => { $(s).hidden = s !== id; }); scrollTo(0, 0); };
+let attend = true;
+$('yes').onclick = () => { attend = true; $('yes').setAttribute('aria-pressed', 'true'); $('no').setAttribute('aria-pressed', 'false'); };
+$('no').onclick = () => { attend = false; $('no').setAttribute('aria-pressed', 'true'); $('yes').setAttribute('aria-pressed', 'false'); };
+const openPass = (name) => { $('guest').textContent = name || 'Lorem Ipsum'; show('passView'); buzz([20, 40, 20]); };
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const n = $('name').value.trim(), p = $('phone').value.trim();
+  if (!n || !p) { $('err').hidden = false; return; }
+  $('err').hidden = true;
+  if (attend) openPass(n); else show('thanks');
+});
+$('find').addEventListener('submit', (e) => { e.preventDefault(); openPass(''); });
+$('toFind').onclick = () => show('find'); $('toForm').onclick = () => show('form'); $('again').onclick = () => show('form');
+if (location.hash === '#find') show('find');
+
+// QR (sample pattern)
+const fin = (r, c, R, C) => { const y = r - R, x = c - C; if (y < 0 || x < 0 || y > 6 || x > 6) return null; return y === 0 || y === 6 || x === 0 || x === 6 || (y > 1 && y < 5 && x > 1 && x < 5); };
+let q = '';
+for (let r = 0; r < 21; r++) for (let c = 0; c < 21; c++) { let v = fin(r, c, 0, 0); if (v === null) v = fin(r, c, 0, 14); if (v === null) v = fin(r, c, 14, 0); if (v === null) v = ((r * 7 + c * 13 + r * c) % 5) < 2; q += '<i style="aspect-ratio:1;background:' + (v ? '#1C0C0E' : '#fff') + '"></i>'; }
+$('qr').innerHTML = q;
+
+// tilt
+const pass = $('pass'), sheen = $('sheen');
+let rx = 0, ry = 0, touching = 0, tt;
+const apply = () => { pass.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)'; pass.style.boxShadow = (-ry * 0.8).toFixed(1) + 'px ' + (16 + rx * 0.6).toFixed(1) + 'px 40px rgba(60,10,20,.4)'; sheen.style.backgroundPosition = (50 + ry * 3).toFixed(1) + '% 0'; };
+const move = (e) => { touching = 1; clearTimeout(tt); tt = setTimeout(() => { touching = 0; }, 1500); const r = pass.getBoundingClientRect(); rx = -((e.clientY - r.top) / r.height - 0.5) * 24; ry = ((e.clientX - r.left) / r.width - 0.5) * 28; apply(); };
+pass.addEventListener('pointermove', move); pass.addEventListener('pointerdown', move); pass.addEventListener('pointerleave', () => { touching = 0; });
+const loop = (now) => { if (!$('passView').hidden && !touching) { const t = now / 1000; rx = Math.sin(t * 0.9) * 5; ry = Math.cos(t * 0.7) * 9; apply(); } requestAnimationFrame(loop); };
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

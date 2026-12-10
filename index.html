@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lorem &amp; Ipsum</title>
+<meta name="claude:search" content="A wedding invitation website that opens from a wax-sealed envelope into a scroll-driven 3D flat-lay of a linen table set with photos, flowers, rings and stationery. Guests read the events, aso-ebi colours, story and gift details, then RSVP for an entry pass. Sample couple and dummy text.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, formal, Nigerian wedding warmth.
+   IDEA: a styled flat-lay shoot on a linen table, stationery and keepsakes.
+   PICTURE: the table itself, shot from above, scrolling like a camera dolly.
+   COLOUR and TYPE: ivory linen, wine, champagne gold; Pinyon Script names, Fraunces, Jost.
+   LAYOUT: one centred column of paper cards laid on the table. */
+:root{color-scheme:light;--linen:#EFE4D2;--paper:#FFFCF6;--wine:#5E1A2B;--wine-d:#3E0F1C;--champ:#D9B98A;--gold:#C9A97A;--muted:#6E4A44;--soft:#8A3A2E}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--linen);color:var(--wine-d);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+em{font-style:italic}
+a{color:var(--wine)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:4px;border:0;background:var(--wine);color:var(--paper);font:500 16px Jost,sans-serif;text-decoration:none;cursor:pointer}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+.label{margin:0;font-family:Fraunces,serif;font-style:italic;font-size:17px;color:var(--soft)}
+.card{background:var(--paper);border-radius:4px;outline:1px solid var(--gold);outline-offset:-10px;box-shadow:0 2px 3px rgba(60,30,15,.12),0 22px 40px -12px rgba(60,30,15,.35)}
+@keyframes reveal{from{opacity:0;transform:translateY(40px) rotate(-1deg)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 26%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0"></canvas>
+
+<style>
+#gate{position:fixed;inset:0;z-index:20;background:var(--wine);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center;transition:opacity .6s ease}
+#gate .hint{transition:opacity .4s}
+.env{position:relative;width:320px;height:214px;perspective:1100px;margin-top:56px}
+.env .back{position:absolute;inset:0;background:#D8C3A2;border-radius:6px;box-shadow:0 30px 60px rgba(20,4,8,.45)}
+.env .inv{position:absolute;left:14px;right:14px;top:10px;height:196px;z-index:2;background:#F4EADB;border-radius:3px;outline:1px solid var(--gold);outline-offset:-8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .9s}
+.env .front{position:absolute;inset:0;z-index:3;border-radius:6px;overflow:hidden}
+.env .front i{position:absolute;inset:0}
+.env .flap{position:absolute;left:0;right:0;top:0;height:128px;z-index:4;transform-origin:50% 0;background:#E2CFB3;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:6px 6px 0 0;transition:transform .9s cubic-bezier(.5,0,.2,1) .25s,z-index 0s linear .6s}
+.seal{position:absolute;left:50%;top:128px;z-index:6;width:76px;height:76px;margin:-38px 0 0 -38px;padding:0;border:0;cursor:pointer;border-radius:48% 52% 46% 54%/53% 47% 53% 47%;background:#7A1F31;box-shadow:inset 0 -5px 0 rgba(40,6,14,.35),inset 0 4px 0 rgba(255,190,190,.18),0 8px 18px rgba(20,4,8,.45);display:flex;align-items:center;justify-content:center;transition:opacity .35s,transform .35s;animation:pulse 2s ease-out infinite}
+.seal span{width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(233,201,143,.55);display:flex;align-items:center;justify-content:center;font:26px 'Pinyon Script',cursive;color:#E9C98F}
+@keyframes pulse{50%{box-shadow:inset 0 -5px 0 rgba(40,6,14,.35),inset 0 4px 0 rgba(255,190,190,.18),0 8px 18px rgba(20,4,8,.45),0 0 0 14px rgba(233,201,143,0)}0%,100%{box-shadow:inset 0 -5px 0 rgba(40,6,14,.35),inset 0 4px 0 rgba(255,190,190,.18),0 8px 18px rgba(20,4,8,.45),0 0 0 0 rgba(233,201,143,.45)}}
+#gate.open .hint{opacity:0}
+#gate.open .seal{opacity:0;transform:scale(1.35) rotate(-12deg);animation:none}
+#gate.open .flap{transform:rotateX(180deg);z-index:1}
+#gate.open .inv{transform:translateY(-150px)}
+#gate.leave{opacity:0}
+</style>
+<div id="gate">
+  <p class="hint" style="margin:0;font-family:Fraunces,serif;font-style:italic;font-size:19px;color:#E9C98F">You have received an invitation</p>
+  <div class="env">
+    <div class="back"></div>
+    <div class="inv">
+      <div style="font-family:Fraunces,serif;font-style:italic;font-size:14px;color:var(--soft)">The wedding of</div>
+      <div style="font:44px/1.15 'Pinyon Script',cursive;color:var(--wine-d)">Lorem &amp; Ipsum</div>
+      <div style="font-size:13px;color:var(--muted)">Saturday, Lorem Ipsum</div>
+    </div>
+    <div class="front" aria-hidden="true">
+      <i style="background:#E9D9BE;clip-path:polygon(0 0,50% 56%,0 100%)"></i>
+      <i style="background:#E9D9BE;clip-path:polygon(100% 0,50% 56%,100% 100%)"></i>
+      <i style="background:#F1E4CE;clip-path:polygon(0 100%,50% 50%,100% 100%)"></i>
+    </div>
+    <div class="flap" aria-hidden="true"></div>
+    <button class="seal" id="seal" aria-label="Break the seal and open the invitation"><span>L&amp;I</span></button>
+  </div>
+  <div class="hint">
+    <p style="margin:0;font-family:Fraunces,serif;font-style:italic;font-size:21px;color:#F4EADB">Tap the seal to open</p>
+    <p style="margin:6px 0 0;font-size:14px;color:#E2C9B0">Best with sound on</p>
+  </div>
+</div>
+
+<button id="mute" aria-label="Turn sound off" hidden style="position:fixed;right:16px;bottom:16px;z-index:15;width:48px;height:48px;border-radius:50%;border:0;background:var(--wine);color:var(--paper);box-shadow:0 8px 24px rgba(60,20,10,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+  <svg id="icoOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg id="icoOff" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></svg>
+</button>
+
+<main style="position:relative;z-index:1">
+
+<style>
+.top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;z-index:2}
+.hero{height:100vh;min-height:620px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12vh 20px 40px;gap:14px}
+.names{width:min(560px,92vw);height:auto;overflow:visible}
+.names text{font-family:'Pinyon Script',cursive;font-size:96px;fill:var(--wine-d);fill-opacity:0;stroke:var(--wine-d);stroke-width:.8;stroke-dasharray:1400;stroke-dashoffset:1400}
+body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,ink 1.4s ease 2.4s forwards}
+@keyframes write{to{stroke-dashoffset:0}}
+@keyframes ink{to{fill-opacity:1;stroke-width:0}}
+.tiles{display:flex;gap:8px;margin-top:6px}
+.tiles div{width:68px;padding:10px 0 8px;border-radius:4px;background:var(--wine);color:var(--paper);box-shadow:0 14px 26px -10px rgba(60,20,10,.5)}
+.tiles b{display:block;font:500 28px/1 Fraunces,serif}
+.tiles span{display:block;font-size:13px;margin-top:4px;color:#EBD3BE}
+</style>
+<header class="top">
+  <div style="font:34px/1 'Pinyon Script',cursive;color:var(--wine-d)">L&amp;I</div>
+  <a class="btn" href="rsvp.html" style="min-height:44px;padding:0 20px;font-size:15px">RSVP</a>
+</header>
+<section class="hero">
+  <p class="label">Together with their families</p>
+  <h1 style="margin:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Lorem &amp; Ipsum</span>
+    <svg class="names" viewBox="0 0 600 170" aria-hidden="true"><text x="300" y="118" text-anchor="middle">Lorem &amp; Ipsum</text></svg>
+  </h1>
+  <p style="margin:0;font-size:18px;color:var(--muted)">Saturday, Lorem Ipsum · Dolor</p>
+  <div class="tiles" id="count"><div><b>--</b><span>days</span></div><div><b>--</b><span>hours</span></div><div><b>--</b><span>mins</span></div><div><b>--</b><span>secs</span></div></div>
+  <p class="label" style="margin-top:22px;font-size:15px">Scroll gently</p>
+</section>
+
+<section style="height:200vh;display:flex;align-items:flex-end;justify-content:center;padding:0 20px 12vh">
+  <div style="position:sticky;bottom:12vh;background:var(--wine);color:var(--paper);padding:12px 24px;border-radius:4px;box-shadow:0 18px 34px -12px rgba(60,20,10,.5)">
+    <p style="margin:0;font-family:Fraunces,serif;font-style:italic;font-size:21px">Two hearts, one journey</p>
+  </div>
+</section>
+
+<style>
+.wrap{max-width:1040px;margin:0 auto}
+.sec{padding:10vh 20px;display:flex;flex-direction:column;justify-content:center}
+.head{text-align:center;margin-bottom:30px}
+.head h2{font-size:clamp(40px,9vw,60px);color:var(--wine-d)}
+.row{display:flex;flex-wrap:wrap;gap:20px}
+.ev{flex:1 1 270px;padding:30px 26px;display:flex;flex-direction:column;gap:6px}
+.ev h3{font-size:28px;font-weight:500}
+.ev .t{font:400 44px/1.1 Fraunces,serif;color:var(--wine);margin:4px 0 2px;white-space:nowrap}
+.ev .v{color:var(--muted)}
+.chip{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:14px;border-top:1px solid #E7D8BF;color:var(--muted);font-size:15px}
+.chip i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(62,15,28,.25)}
+</style>
+<section id="events" class="sec" style="min-height:160vh">
+  <div class="wrap">
+    <div class="head reveal"><p class="label">The celebration</p><h2>Where &amp; <em>when</em></h2></div>
+    <div class="row" id="evs"></div>
+    <div class="reveal" style="text-align:center;margin-top:26px"><a class="btn" href="#">Save the date</a></div>
+  </div>
+</section>
+
+<style>
+.sw{flex:1 1 200px;padding:12px 12px 22px;display:flex;flex-direction:column;gap:4px;outline:none}
+.sw .f{height:130px;border-radius:2px;margin-bottom:10px}
+.sw h3{font-size:24px;font-weight:500;margin:0 8px}
+.sw p{margin:0 8px;color:var(--muted);font-size:15px}
+.sw b{margin:2px 8px 0;font-weight:600;color:var(--wine);font-size:15px}
+</style>
+<section id="asoebi" class="sec" style="min-height:120vh">
+  <div class="wrap" style="display:flex;flex-direction:column;gap:18px">
+    <div class="head reveal" style="margin-bottom:12px"><p class="label">Aso-ebi</p><h2>Colours of <em>the day</em></h2></div>
+    <div class="row">
+      <article class="card sw reveal"><div class="f" style="background-color:#6B1E2E;background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.08) 6px,transparent 7px);background-size:12px 12px,30px 30px"></div><h3>Wine lace</h3><p>Traditional wedding</p><b>₦00,000 · 5 yards + gele</b></article>
+      <article class="card sw reveal"><div class="f" style="background-color:#FBF7F0;background-image:repeating-linear-gradient(45deg,rgba(120,90,60,.09) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(120,90,60,.07) 0 2px,transparent 2px 9px);box-shadow:inset 0 0 0 1px #E7D8BF"></div><h3>White damask</h3><p>White wedding</p><b>₦00,000 · 5 yards</b></article>
+      <article class="card sw reveal"><div class="f" style="background-color:#D9B98A;background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,250,235,.45) 48%,rgba(255,255,255,0) 66%),repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 1px,transparent 1px 5px)"></div><h3>Champagne satin</h3><p>Reception</p><b>₦00,000 · 4 yards</b></article>
+    </div>
+    <div class="reveal" style="background:var(--wine);color:var(--paper);border-radius:4px;padding:24px;box-shadow:0 22px 40px -12px rgba(60,20,10,.45);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+      <div><p style="margin:0;font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Orders and enquiries</p><p style="margin:2px 0;font:22px Fraunces,serif">Lorem Ipsum · 0800 000 0000</p><p style="margin:0;font-size:15px;color:#EBD3BE">Order by Lorem Date. Pick up at Dolor Sit.</p></div>
+      <a class="btn" href="#" style="background:var(--paper);color:var(--wine)">Order on WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<section id="story" class="sec" style="min-height:110vh;align-items:flex-start">
+  <div class="reveal" style="max-width:440px;margin-top:38vh;background:var(--wine);color:var(--paper);border-radius:4px;padding:32px 28px;outline:1px solid rgba(233,201,143,.6);outline-offset:-10px;box-shadow:0 22px 40px -12px rgba(60,20,10,.5);display:flex;flex-direction:column;gap:14px">
+    <p class="label" style="color:#E9C98F">Our story</p>
+    <h2 style="font-size:clamp(36px,8vw,48px)">How we <em>met</em></h2>
+    <p style="margin:0;color:#EBD3BE">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+  </div>
+</section>
+
+<section class="sec" style="min-height:110vh;align-items:center">
+  <div class="card reveal" style="max-width:500px;width:100%;padding:40px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px">
+    <p class="label">Kindly respond</p>
+    <h2 style="font-size:clamp(34px,8vw,46px)">Will you celebrate <em>with us?</em></h2>
+    <p style="margin:0;color:var(--muted)">RSVP to get your personal entry pass. Bring it on the day, it is your ticket in.</p>
+    <a class="btn" href="rsvp.html" style="width:100%;max-width:300px">RSVP now</a>
+    <a href="rsvp.html#find" style="font-weight:500">Lost your entry pass? Find it</a>
+    <p style="margin:6px 0 0;padding-top:14px;border-top:1px solid #E7D8BF;width:100%;font-size:15px;color:var(--muted)"><span id="seats">500</span> of 500 seats left. Your note joins the wishes on the table.</p>
+  </div>
+</section>
+
+<section id="gifts" class="sec" style="min-height:100vh;align-items:center">
+  <div class="reveal" style="max-width:460px;width:100%;background:var(--champ);border-radius:4px;padding:36px 26px;outline:1px solid rgba(62,15,28,.35);outline-offset:-10px;box-shadow:0 22px 40px -12px rgba(60,20,10,.45);display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center">
+    <p class="label" style="color:var(--wine)">Gifts</p>
+    <h2 style="font-size:clamp(32px,7vw,42px)">Your presence <em>is enough</em></h2>
+    <p style="margin:0;color:#4E2A26">If you would like to bless us further, you can send a gift here.</p>
+    <div style="font:34px Fraunces,serif;letter-spacing:1px;margin-top:6px;white-space:nowrap">0123 456 789</div>
+    <div style="color:#4E2A26">Lorem Bank · Ipsum Dolor Sit</div>
+    <button class="btn" id="copy" style="margin-top:8px">Copy account number</button>
+  </div>
+</section>
+
+<footer style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:0 24px 80px;text-align:center">
+  <div style="font:clamp(48px,13vw,64px)/1.1 'Pinyon Script',cursive;color:var(--wine-d)">Lorem &amp; Ipsum</div>
+  <div style="font-weight:500;color:var(--wine)">#LoremIpsum27</div>
+  <div style="color:var(--muted)">Lorem Ipsum · Dolor</div>
+  <p style="margin:18px 0 0;font-size:13px;color:var(--muted)">Sample couple and dummy text for preview.</p>
+</footer>
+</main>
+
+<script src="three.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+
+// events
+const EVENTS = [
+  { k: 'Morning', t: 'Traditional wedding', time: '10:00 AM', v: 'Lorem Ipsum Hall', a: '12 Dolor Sit Street, Amet', c: 'Wine', s: '#7A2335' },
+  { k: 'Afternoon', t: 'White wedding', time: '1:00 PM', v: 'Consectetur Chapel', a: '4 Adipiscing Road, Elit', c: 'White', s: '#FFFFFF' },
+  { k: 'Evening', t: 'Reception', time: '4:00 PM', v: 'Tempor Event Centre', a: '9 Incididunt Avenue, Labore', c: 'Champagne', s: '#D8B98A' }
+];
+$('evs').innerHTML = EVENTS.map((e) => '<article class="card ev reveal"><p class="label" style="font-size:16px">' + e.k + '</p><h3>' + e.t + '</h3><div class="t">' + e.time + '</div><div class="v">' + e.v + '<br>' + e.a + '</div><div class="chip"><i style="background:' + e.s + '"></i>Colour of the day: <b style="color:#3E0F1C;font-weight:600">' + e.c + '</b></div><a href="#" style="margin-top:10px;font-weight:500">Get directions</a></article>').join('');
+
+// countdown (set the real date here)
+const WEDDING = '';
+const tick = () => {
+  const t = Date.parse(WEDDING), b = document.querySelectorAll('#count b');
+  if (isNaN(t)) return;
+  const ms = Math.max(0, t - Date.now()), p = (n) => String(n).padStart(2, '0');
+  b[0].textContent = Math.floor(ms / 864e5); b[1].textContent = p(Math.floor(ms / 36e5) % 24);
+  b[2].textContent = p(Math.floor(ms / 6e4) % 60); b[3].textContent = p(Math.floor(ms / 1e3) % 60);
+};
+tick(); setInterval(tick, 1000);
+
+$('copy').addEventListener('click', () => {
+  const b = $('copy');
+  navigator.clipboard.writeText('0123456789').then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed, number is above'; });
+  setTimeout(() => { b.textContent = 'Copy account number'; }, 2200);
+});
+
+// music
+let audio = null, muted = false;
+const startAudio = () => {
+  if (audio) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  try {
+    const ctx = new AC(), master = ctx.createGain(); master.gain.value = 0;
+    master.gain.linearRampToValueAtTime(0.32, ctx.currentTime + 3);
+    const rev = ctx.createConvolver(), len = ctx.sampleRate * 3.5, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let n = 0; n < len; n++) d[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / len, 2.6); }
+    rev.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.55;
+    master.connect(ctx.destination); master.connect(rev); rev.connect(wet); wet.connect(ctx.destination);
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const chords = [[53, 57, 60, 64], [50, 53, 57, 60], [46, 50, 53, 57], [48, 52, 55, 62]], scale = [72, 74, 76, 79, 81, 84, 77];
+    let step = 0;
+    const play = () => {
+      const t0 = ctx.currentTime + 0.05, ch = chords[step % 4];
+      ch.forEach((m) => [-4, 4].forEach((det) => {
+        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), e = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = det; f.type = 'lowpass'; f.frequency.value = 1100;
+        e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(0.05, t0 + 1.4); e.gain.linearRampToValueAtTime(0.0001, t0 + 5.6);
+        o.connect(f); f.connect(e); e.connect(master); o.start(t0); o.stop(t0 + 5.8);
+      }));
+      for (let k = 0; k < 8; k++) {
+        if ((k * 5 + step * 3) % 7 > 3) continue;
+        const tn = t0 + k * 0.5, o = ctx.createOscillator(), e = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = hz(scale[(k * 3 + step * 2) % scale.length]);
+        e.gain.setValueAtTime(0, tn); e.gain.linearRampToValueAtTime(0.07, tn + 0.01); e.gain.exponentialRampToValueAtTime(0.0001, tn + 1.6);
+        o.connect(e); e.connect(master); o.start(tn); o.stop(tn + 1.7);
+      }
+      step++;
+    };
+    play(); setInterval(play, 4000);
+    audio = { ctx, master };
+  } catch (e) {}
+};
+$('mute').addEventListener('click', () => {
+  if (!audio) { startAudio(); return; }
+  muted = !muted;
+  const t = audio.ctx.currentTime; audio.master.gain.cancelScheduledValues(t);
+  audio.master.gain.setValueAtTime(audio.master.gain.value, t); audio.master.gain.linearRampToValueAtTime(muted ? 0 : 0.32, t + 0.6);
+  $('icoOn').hidden = muted; $('icoOff').hidden = !muted; $('mute').setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+});
+
+// envelope
+$('seal').addEventListener('click', () => {
+  const g = $('gate'); if (g.classList.contains('open')) return;
+  buzz([30, 40, 18]); startAudio(); g.classList.add('open');
+  setTimeout(() => g.classList.add('leave'), 2500);
+  setTimeout(() => { g.remove(); $('mute').hidden = false; document.body.classList.add('in'); window.scrollTo(0, 0); buzz(12); }, 3100);
+});
+
+// ---------- the table ----------
+const T = window.THREE, cv = $('scene');
+const build = () => {
+  const mobile = Math.min(innerWidth, innerHeight) < 700;
+  const renderer = new T.WebGLRenderer({ canvas: cv, antialias: !mobile, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2));
+  renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.setClearColor(0xefe4d2, 1);
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(50, 1, 0.1, 60);
+  scene.add(new T.HemisphereLight(0xffe8cc, 0xa07a58, 0.62));
+  const sun = new T.DirectionalLight(0xffe8cc, 0.3); sun.position.set(-4, 10, 3); scene.add(sun);
+  const spot = new T.SpotLight(0xfff3e4, 0.42, 40, 0.8, 1, 1); scene.add(spot); scene.add(spot.target);
+
+  let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const mk = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; };
+  const grain = (g, w, h, a) => { const id = g.getImageData(0, 0, w, h), d = id.data; for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * a; d[i] += n; d[i + 1] += n; d[i + 2] += n; } g.putImageData(id, 0, 0); };
+
+  // linen
+  const linen = mk(512, 512, (g, w, h) => {
+    g.fillStyle = '#F4E2C6'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) { g.fillStyle = 'rgba(120,90,60,' + (0.02 + Math.random() * 0.035) + ')'; g.fillRect(0, y, w, 1); }
+    for (let x = 0; x < w; x += 2) { g.fillStyle = 'rgba(255,255,255,' + (0.02 + Math.random() * 0.05) + ')'; g.fillRect(x, 0, 1, h); }
+    grain(g, w, h, 10);
+  });
+  linen.wrapS = linen.wrapT = T.RepeatWrapping; linen.repeat.set(7, 35);
+  const table = new T.Mesh(new T.PlaneGeometry(22, 110), new T.MeshStandardMaterial({ map: linen, roughness: 1 }));
+  table.rotation.x = -Math.PI / 2; table.position.z = -40; scene.add(table);
+
+  // soft contact shadows
+  const shRect = mk(256, 256, (g) => { g.shadowColor = 'rgba(50,25,10,1)'; g.shadowBlur = 34; g.shadowOffsetX = 1000; g.fillStyle = '#000'; g.fillRect(50 - 1000, 50, 156, 156); });
+  const shRound = mk(256, 256, (g) => { g.shadowColor = 'rgba(50,25,10,1)'; g.shadowBlur = 30; g.shadowOffsetX = 1000; g.fillStyle = '#000'; g.beginPath(); g.arc(128 - 1000, 128, 70, 0, Math.PI * 2); g.fill(); });
+  let layer = 0;
+  const shadow = (w, h, x, z, rot, op, round) => {
+    const m = new T.Mesh(new T.PlaneGeometry(round ? w * 1.85 : w * 1.64, round ? h * 1.85 : h * 1.64), new T.MeshBasicMaterial({ map: round ? shRound : shRect, transparent: true, opacity: op, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = rot; m.position.set(x + 0.06, 0.002 + layer * 0.00002, z + 0.08); scene.add(m); return m;
+  };
+  const flat = (map, w, h, x, z, rot, o) => {
+    o = o || {}; layer++;
+    const geo = new T.PlaneGeometry(w, h);
+    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ map, roughness: o.rough || 0.9, transparent: !!o.alpha, alphaTest: o.alpha ? 0.04 : 0 }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = rot; m.position.set(x, 0.008 + layer * 0.0012, z); scene.add(m);
+    let s = null;
+    if (o.alpha) {
+      s = new T.Mesh(geo, new T.MeshBasicMaterial({ map, color: 0x2a1408, transparent: true, opacity: 0.2, depthWrite: false }));
+      s.rotation.x = -Math.PI / 2; s.rotation.z = rot; s.position.set(x + 0.05, 0.004 + layer * 0.0012, z + 0.07); scene.add(s);
+    } else if (!o.noShadow) s = shadow(w, h, x, z, rot, o.sh || 0.42);
+    return { m, s, x, z, y: m.position.y };
+  };
+
+  // photos (dummy shoot, wine and gold tones)
+  const scene2d = (g, x0, y0, W, H, i) => {
+    const skies = [['#E9C99A', '#B9805A', '#5E1A2B'], ['#F3DDB5', '#C98F63', '#6B2236'], ['#D9B98A', '#8E4A3E', '#3A1220'], ['#2A0E18', '#4A1A28', '#7A3045'], ['#F6E6C8', '#D8B98A', '#7A2E3A']];
+    const sky = skies[i % 5], night = i % 5 === 3;
+    g.save(); g.beginPath(); g.rect(x0, y0, W, H); g.clip(); g.translate(x0, y0);
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, sky[2]); gr.addColorStop(0.55, sky[1]); gr.addColorStop(1, sky[0]);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const sx = W * (0.3 + rnd() * 0.4), sy = H * (0.5 + rnd() * 0.12), sun = g.createRadialGradient(sx, sy, 0, sx, sy, W * 0.45);
+    sun.addColorStop(0, night ? 'rgba(255,220,170,0.25)' : 'rgba(255,244,214,0.9)'); sun.addColorStop(1, 'rgba(255,200,150,0)');
+    g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    for (let b = 0; b < (night ? 40 : 18); b++) { g.fillStyle = night ? 'rgba(255,214,150,' + (0.25 + rnd() * 0.5) + ')' : 'rgba(255,240,220,' + (0.08 + rnd() * 0.15) + ')'; g.beginPath(); g.arc(rnd() * W, rnd() * H * 0.7, 4 + rnd() * 18, 0, Math.PI * 2); g.fill(); }
+    const ink = '#1A0B10'; g.fillStyle = ink;
+    g.beginPath(); g.moveTo(0, H * 0.88); g.quadraticCurveTo(W / 2, H * 0.82, W, H * 0.87); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    const k = i % 6, cx = W / 2 + (rnd() - 0.5) * W * 0.1, base = H * 0.88, u = H / 640;
+    const groom = (x, l) => { g.beginPath(); g.arc(x + l, base - 318 * u, 25 * u, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 40 * u, base - 280 * u); g.quadraticCurveTo(x + l, base - 300 * u, x + 42 * u, base - 280 * u); g.lineTo(x + 34 * u, base - 140 * u); g.lineTo(x + 26 * u, base); g.lineTo(x - 28 * u, base); g.lineTo(x - 34 * u, base - 140 * u); g.closePath(); g.fill(); };
+    const bride = (x, l) => { g.beginPath(); g.arc(x + l, base - 296 * u, 22 * u, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + l, base - 324 * u, 36 * u, 18 * u, -0.2, Math.PI, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(x - 24 * u, base - 262 * u); g.quadraticCurveTo(x + l, base - 278 * u, x + 24 * u, base - 262 * u); g.lineTo(x + 18 * u, base - 170 * u); g.quadraticCurveTo(x + 70 * u, base - 60 * u, x + 90 * u, base); g.lineTo(x - 90 * u, base); g.quadraticCurveTo(x - 70 * u, base - 60 * u, x - 18 * u, base - 170 * u); g.closePath(); g.fill(); };
+    if (k === 0 || k === 3) { groom(cx - 46 * u, 14 * u); bride(cx + 46 * u, -12 * u); }
+    else if (k === 1) { groom(cx - 70 * u, 0); bride(cx + 70 * u, 0); }
+    else if (k === 2) bride(cx, 0);
+    else if (k === 4) { g.lineWidth = 14 * u; g.strokeStyle = '#E9C77F'; g.beginPath(); g.arc(cx - 40 * u, H / 2, 70 * u, 0, 7); g.stroke(); g.strokeStyle = '#F3DDA8'; g.beginPath(); g.arc(cx + 40 * u, H / 2 + 10 * u, 70 * u, 0, 7); g.stroke(); }
+    else groom(cx, 0);
+    g.restore();
+  };
+  const photo = (i, pol) => mk(420, pol ? 500 : 520, (g, w, h) => {
+    g.fillStyle = '#FBF8F2'; g.fillRect(0, 0, w, h);
+    if (pol) scene2d(g, 24, 24, w - 48, h - 110, i); else scene2d(g, 18, 18, w - 36, h - 36, i);
+    if (pol) { g.fillStyle = '#5E1A2B'; g.font = '30px "Pinyon Script", cursive'; g.textAlign = 'center'; g.fillText(['lorem', 'ipsum', 'dolor', 'amet', 'tempor', 'magna'][i % 6], w / 2, h - 36); }
+    grain(g, w, h, 12);
+  });
+
+  // botanicals
+  const sprig = (kind) => mk(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.lineCap = 'round';
+    if (kind === 'euc') {
+      g.strokeStyle = '#7C7A5E'; g.lineWidth = 5; g.beginPath(); g.moveTo(40, 470); g.quadraticCurveTo(250, 300, 470, 60); g.stroke();
+      for (let i = 1; i < 12; i++) { const t = i / 12, x = 40 + (470 - 40) * t + Math.sin(t * 3) * 20, y = 470 - 410 * t, s = (i % 2 ? 1 : -1), r = 34 - t * 14;
+        g.fillStyle = i % 3 ? '#A3AB92' : '#8F9A82'; g.beginPath(); g.ellipse(x + s * r * 1.1, y + s * r * 0.4, r, r * 0.85, 0.6, 0, 7); g.fill(); g.strokeStyle = 'rgba(70,75,55,.35)'; g.lineWidth = 2; g.stroke(); }
+    } else if (kind === 'pampas') {
+      for (let i = 0; i < 260; i++) { const t = Math.random(), x = 60 + t * 380, y = 460 - t * 400; g.strokeStyle = 'rgba(' + (200 + Math.random() * 30) + ',' + (175 + Math.random() * 30) + ',' + (140 + Math.random() * 20) + ',.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.3) * 70, y - 20 - Math.random() * 50); g.stroke(); }
+      g.strokeStyle = '#B89B74'; g.lineWidth = 4; g.beginPath(); g.moveTo(40, 490); g.lineTo(430, 80); g.stroke();
+    } else if (kind === 'breath') {
+      g.strokeStyle = '#8C8A6E'; g.lineWidth = 2;
+      for (let b = 0; b < 9; b++) { const ex = 120 + Math.random() * 300, ey = 60 + Math.random() * 280; g.beginPath(); g.moveTo(250, 480); g.quadraticCurveTo(250, 300, ex, ey); g.stroke();
+        for (let d = 0; d < 14; d++) { g.fillStyle = 'rgba(255,253,246,.95)'; g.beginPath(); g.arc(ex + (Math.random() - 0.5) * 60, ey + (Math.random() - 0.5) * 50, 5 + Math.random() * 4, 0, 7); g.fill(); } }
+    } else if (kind === 'rose') {
+      const cx = 256, cy = 256;
+      g.fillStyle = '#4A1220'; g.beginPath(); g.arc(cx, cy, 200, 0, 7); g.fill();
+      for (let r = 190; r > 20; r -= 16) { for (let a = 0; a < 6; a++) { const an = a / 6 * Math.PI * 2 + r * 0.05; g.fillStyle = r % 32 ? '#6B1E2E' : '#7E2638'; g.beginPath(); g.arc(cx + Math.cos(an) * (200 - r) * 0.12, cy + Math.sin(an) * (200 - r) * 0.12, r, an, an + 1.6); g.lineTo(cx, cy); g.fill(); g.strokeStyle = 'rgba(30,5,10,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, an, an + 1.2); g.stroke(); } }
+      g.fillStyle = '#3A0E18'; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.fill();
+    } else if (kind === 'petal') {
+      const gr = g.createRadialGradient(240, 220, 20, 256, 256, 220); gr.addColorStop(0, '#8A2A40'); gr.addColorStop(1, '#5E1A2B');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(256, 40); g.bezierCurveTo(470, 60, 480, 400, 256, 480); g.bezierCurveTo(40, 400, 50, 60, 256, 40); g.fill();
+    }
+  });
+  const T_euc = sprig('euc'), T_pam = sprig('pampas'), T_br = sprig('breath'), T_rose = sprig('rose'), T_pet = sprig('petal');
+
+  // stationery
+  const envelope = mk(512, 340, (g, w, h) => {
+    g.fillStyle = '#F4EADB'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(120,90,60,.25)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(w / 2, h * 0.55); g.lineTo(w, 0); g.moveTo(0, h); g.lineTo(w * 0.42, h * 0.48); g.moveTo(w, h); g.lineTo(w * 0.58, h * 0.48); g.stroke();
+    g.fillStyle = '#7A1F31'; g.beginPath(); g.arc(w / 2, h * 0.55, 44, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(233,201,143,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, h * 0.55, 32, 0, 7); g.stroke();
+    g.fillStyle = '#E9C98F'; g.font = '30px "Pinyon Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L&I', w / 2, h * 0.55 + 2);
+    grain(g, w, h, 8);
+  });
+  const note = (txt, who, tilt) => mk(420, 280, (g, w, h) => {
+    g.fillStyle = tilt ? '#FBF7EF' : '#F6EEDF'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#3E0F1C'; g.font = 'italic 25px Fraunces, Georgia, serif';
+    const words = txt.split(' '), lines = []; let line = '';
+    words.forEach((wd) => { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > 360) { lines.push(line); line = wd; } else line = t; }); lines.push(line);
+    lines.slice(0, 5).forEach((l, n) => g.fillText(l, 30, 58 + n * 34));
+    g.fillStyle = '#8A3A2E'; g.font = '34px "Pinyon Script", cursive'; g.fillText('~ ' + who, 30, h - 30);
+    grain(g, w, h, 8);
+  });
+  const fabric = (kind) => mk(400, 400, (g, w, h) => {
+    if (kind === 0) { g.fillStyle = '#6B1E2E'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < w; x += 12) { g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); } for (let y = 0; y < h; y += 30) for (let x = 0; x < w; x += 30) { g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.stroke(); } }
+    else if (kind === 1) { g.fillStyle = '#FBF7F0'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(120,90,60,.12)'; g.lineWidth = 2; for (let i = -h; i < w; i += 10) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i + h, 0); g.lineTo(i, h); g.stroke(); } }
+    else { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#CFAE7E'); gr.addColorStop(0.48, '#F1DDB8'); gr.addColorStop(1, '#C9A571'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.12)'; for (let x = 0; x < w; x += 5) g.fillRect(x, 0, 1, h); }
+    g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h * 0.62, w, 3); grain(g, w, h, 10);
+  });
+
+  // 3D keepsakes
+  const goldMat = new T.MeshPhongMaterial({ color: 0xa87a2c, specular: 0xffd890, shininess: 60 });
+  const rings = (x, z, r) => {
+    [[0, 0], [0.42, 0.18]].forEach((o) => { const m = new T.Mesh(new T.TorusGeometry(0.34, 0.06, 20, 64), goldMat); m.rotation.x = -Math.PI / 2 + 0.05; m.position.set(x + o[0] * Math.cos(r), 0.06, z + o[1]); scene.add(m); });
+    shadow(1.1, 0.7, x + 0.2, z + 0.05, r, 0.35, true);
+  };
+  const sealTop = mk(256, 256, (g) => { g.fillStyle = '#7A1F31'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(233,201,143,.6)'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 92, 0, 7); g.stroke(); g.fillStyle = '#E9C98F'; g.font = '90px "Pinyon Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L&I', 128, 136); });
+  const seal = (x, z, r) => {
+    const side = new T.MeshStandardMaterial({ color: 0x6e1b2c, roughness: 0.45 }), top = new T.MeshStandardMaterial({ map: sealTop, roughness: 0.45 });
+    const m = new T.Mesh(new T.CylinderGeometry(0.3, 0.33, 0.08, 40), [side, top, side]); m.position.set(x, 0.045, z); m.rotation.y = r; scene.add(m);
+    shadow(0.62, 0.62, x, z, 0, 0.4, true);
+  };
+  const ribbon = (x0, z0, L) => {
+    const geo = new T.PlaneGeometry(0.34, L, 1, 180), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const px = p.getX(i), py = p.getY(i); p.setXYZ(i, x0 + px + Math.sin(py * 0.55) * 0.8, 0.014 + Math.abs(Math.sin(py * 1.1)) * 0.035, z0 - py); }
+    geo.computeVertexNormals();
+    scene.add(new T.Mesh(geo, new T.MeshStandardMaterial({ color: 0x5a1626, roughness: 0.35, metalness: 0.1, side: T.DoubleSide })));
+  };
+
+  // ----- lay the table -----
+  const photos = [];
+  // hero
+  flat(T_euc, 2.6, 2.6, -2.3, -3.0, 0.5, { alpha: true });
+  flat(T_pam, 2.8, 2.8, -2.8, 0.9, -1.1, { alpha: true });
+  flat(T_br, 2.2, 2.2, 2.7, 0.6, 0.9, { alpha: true });
+  [[2.2, -3.3, 0.55], [2.75, -2.75, 0.4], [1.75, -3.85, 0.42]].forEach((r) => flat(T_rose, r[2] * 2, r[2] * 2, r[0], r[1], rnd() * 6, { alpha: true }));
+  rings(1.8, 3.1, 0.3);
+  flat(envelope, 2.0, 1.33, -2.1, 3.4, -0.22);
+  // moments: printed photos
+  for (let i = 0; i < 12; i++) {
+    const pol = i % 3 === 0, side = i % 2 ? 1 : -1;
+    const w = pol ? 1.6 : 1.55, h = pol ? 1.9 : 1.92;
+    photos.push(flat(photo(i, pol), w, h, side * (0.75 + rnd() * 0.7), -4 - i * 1.15, (rnd() - 0.5) * 0.5, { rough: 0.6 }));
+  }
+  flat(T_euc, 2.4, 2.4, 2.9, -9.5, 2.4, { alpha: true });
+  flat(T_br, 2, 2, -3, -13, 0.3, { alpha: true });
+  // events
+  ribbon(-2.5, -15, 13);
+  flat(T_rose, 0.95, 0.95, 2.5, -19.5, 1, { alpha: true });
+  seal(2.3, -22.2, 0.4);
+  flat(T_pam, 2.6, 2.6, 3.2, -17, 2.2, { alpha: true });
+  // aso-ebi fabrics
+  [[-1.6, -26.2, 0.22, 0], [0.2, -27.1, -0.12, 1], [1.8, -26, 0.16, 2]].forEach((f) => flat(fabric(f[3]), 1.7, 1.7, f[0], f[1], f[2], { rough: f[3] === 2 ? 0.45 : 0.95 }));
+  // story
+  photos.push(flat(photo(13, false), 2.6, 3.2, 0.8, -32.4, -0.06, { rough: 0.6 }));
+  flat(T_euc, 2.6, 2.6, -2.4, -34, -0.6, { alpha: true });
+  // rsvp wishes
+  const W = [['Lorem ipsum dolor sit amet, consectetur adipiscing. Congratulations!', 'Lorem'], ['Sed do eiusmod tempor incididunt ut labore et dolore.', 'Dolor'], ['Ut enim ad minim veniam. God bless your home.', 'Amet'], ['Duis aute irure dolor in reprehenderit in voluptate.', 'Tempor'], ['Excepteur sint occaecat cupidatat. Forever to go!', 'Magna'], ['Nemo enim ipsam voluptatem quia voluptas sit.', 'Velit']];
+  W.forEach((w, i) => { const side = i % 2 ? 1 : -1; flat(note(w[0], w[1], i % 2), 1.5, 1, side * (1.7 + rnd() * 0.7), -36.5 - i * 1.0, (rnd() - 0.5) * 0.6); });
+  seal(-2.4, -40.4, 1.2);
+  // gifts & end
+  flat(envelope, 2.0, 1.33, 1.6, -44, 0.18);
+  rings(-1.7, -45.4, -0.4);
+  [[2.2, -47.2, 0.5], [2.8, -46.6, 0.38]].forEach((r) => flat(T_rose, r[2] * 2, r[2] * 2, r[0], r[1], rnd() * 6, { alpha: true }));
+  flat(T_euc, 2.6, 2.6, -2.6, -48.5, 0.9, { alpha: true });
+  // petals everywhere
+  for (let i = 0; i < (mobile ? 70 : 120); i++) { const s = 0.16 + rnd() * 0.12; flat(T_pet, s, s * 1.2, (rnd() - 0.5) * (mobile ? 6.4 : 10), 4 - rnd() * 54, rnd() * 6, { alpha: true }); }
+
+  // camera path: scroll (in screen heights) -> table depth
+  const K = [[0, 0], [100, -4], [300, -16.5], [460, -24], [580, -30], [690, -36], [800, -42], [870, -46]];
+  const camZ = (s) => { if (s <= 0) return 0; for (let i = 1; i < K.length; i++) if (s <= K[i][0]) { const a = K[i - 1], b = K[i]; return a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]); } return K[K.length - 1][1]; };
+
+  let H = 9;
+  const resize = () => {
+    const w = innerWidth, h = innerHeight, a = w / h;
+    renderer.setSize(w, h, false); camera.aspect = a; camera.updateProjectionMatrix();
+    H = Math.max(6.5, Math.min(12, 2.6 / (Math.tan(25 * Math.PI / 180) * a)));
+  };
+  addEventListener('resize', resize); resize();
+  const ptr = { x: 0, y: 0 };
+  addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  let cz = 0, cx = 0, last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const s = scrollY / innerHeight * 100, k = 1 - Math.exp(-dt * 5);
+    cz += (camZ(s) - cz) * k; cx += (ptr.x * 0.5 - cx) * k;
+    camera.position.set(cx, H, cz + H * 0.3 + ptr.y * 0.3);
+    camera.lookAt(cx * 0.5, 0, cz);
+    spot.position.set(cx - 1, H + 2, cz + 2); spot.target.position.set(0, 0, cz - 0.5);
+    photos.forEach((p) => {
+      const f = Math.exp(-Math.pow((p.z - cz) / 1.3, 2));
+      p.m.position.y = p.y + f * 0.35; p.m.scale.setScalar(1 + f * 0.05);
+      if (p.s) { p.s.material.opacity = 0.42 - f * 0.12; p.s.position.x = p.x + 0.06 + f * 0.18; p.s.position.z = p.z + 0.08 + f * 0.22; p.s.scale.setScalar(1 + f * 0.12); }
+      if (f > 0.95 && !p.b) { p.b = 1; if (document.body.classList.contains('in')) buzz(6); } else if (f < 0.3) p.b = 0;
+    });
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+};
+if (T && cv) {
+  const fl = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('30px "Pinyon Script"'), document.fonts.load('italic 25px Fraunces')]) : Promise.resolve();
+  fl.then(build, build);
+}
+}
+</script>
+</body>
+</html>
