@@ -1,7 +1,7 @@
 // POST /api/find  { phone, firstName }  -> the guest's pass, if they said yes
-const { send, fail, body, normPhone, firstName, passOf, store } = require('./_lib');
+const { route, send, fail, body, normPhone, firstName, passOf, store } = require('./_lib');
 
-module.exports = async (req, res) => {
+module.exports = route('find', async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   try {
     const b = await body(req);
@@ -12,4 +12,4 @@ module.exports = async (req, res) => {
     if (!g || g.revoked || !g.attending || firstName(g.name) !== first) return nope();
     send(res, 200, passOf(g));
   } catch (e) { fail(res, e); }
-};
+});

@@ -1,7 +1,7 @@
 // GET /api/public  -> seats left and recent wishes (first names only) for the invitation page
-const { send, fail, firstName, store } = require('./_lib');
+const { route, send, fail, firstName, store } = require('./_lib');
 
-module.exports = async (req, res) => {
+module.exports = route('public', async (req, res) => {
   try {
     const s = await store();
     const [{ seatLimit }, taken, notes] = await Promise.all([s.settings(), s.countAttending(), s.wishes()]);
@@ -12,4 +12,4 @@ module.exports = async (req, res) => {
       wishes: notes.map((g) => ({ text: g.note, who: cap(firstName(g.name)) })),
     });
   } catch (e) { fail(res, e); }
-};
+});

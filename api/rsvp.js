@@ -1,7 +1,7 @@
 // POST /api/rsvp  { name, phone, attending, note }  -> the guest's pass
-const { send, fail, body, clean, normPhone, uniqueCode, passOf, store } = require('./_lib');
+const { route, send, fail, body, clean, normPhone, uniqueCode, passOf, store } = require('./_lib');
 
-module.exports = async (req, res) => {
+module.exports = route('rsvp', async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   try {
     const b = await body(req);
@@ -24,4 +24,4 @@ module.exports = async (req, res) => {
     };
     try { await save(); } catch (e) { if (e && e.code === 11000) await save(); else throw e; }
   } catch (e) { fail(res, e); }
-};
+});

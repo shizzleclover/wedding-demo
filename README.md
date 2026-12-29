@@ -15,7 +15,7 @@ Plain HTML pages plus a few small Vercel functions. Everything lives in this one
 ## Run locally
     node dev-server.js
 Open http://localhost:3000. With no database set, it uses a temporary in-memory store,
-admin password `admin` and gate PIN `1234`.
+admin password and gate PIN `password`.
 
 To use the real database locally:
     npm install

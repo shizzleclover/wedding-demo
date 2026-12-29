@@ -3,9 +3,9 @@
 //   { action: 'update', code, revoked?, checkedIn? }
 //   { action: 'delete', code }
 //   { action: 'settings', seatLimit }
-const { send, fail, body, normCode, isAdmin, ADMIN_PASSWORD, store } = require('./_lib');
+const { route, send, fail, body, normCode, isAdmin, ADMIN_PASSWORD, store } = require('./_lib');
 
-module.exports = async (req, res) => {
+module.exports = route('admin', async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   if (!ADMIN_PASSWORD) return send(res, 503, { error: 'Set ADMIN_PASSWORD in the Vercel environment variables.' });
   if (!isAdmin(req)) return send(res, 401, { error: 'Wrong password.' });
@@ -41,4 +41,4 @@ module.exports = async (req, res) => {
 
     send(res, 400, { error: 'Unknown action.' });
   } catch (e) { fail(res, e); }
-};
+});

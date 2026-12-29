@@ -4,19 +4,39 @@ const crypto = require('crypto');
 
 const ON_VERCEL = !!process.env.VERCEL;
 const DEFAULT_SEATS = Number(process.env.SEAT_LIMIT) || 500;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (ON_VERCEL ? '' : 'admin');
-const GATE_PIN = process.env.GATE_PIN || (ON_VERCEL ? '' : '1234');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (ON_VERCEL ? '' : 'password');
+const GATE_PIN = process.env.GATE_PIN || (ON_VERCEL ? '' : 'password');
+
+// One JSON line per request/error: shows up in the terminal locally and in Vercel > Logs.
+// Never logs request bodies (names, phones, notes), only route, status, timing and error details.
+const log = (level, data) => { const line = JSON.stringify({ t: new Date().toISOString(), level, ...data }); (level === 'error' ? console.error : console.log)(line); };
+const ref = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 
 const send = (res, code, obj) => {
+  if (obj && obj.error) res.__error = obj.error;
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(obj));
 };
 const fail = (res, e) => {
-  if (e && e.message === 'NO_DB') return send(res, 503, { error: 'Database is not set up yet (MONGODB_URI).' });
-  console.error(e);
-  send(res, 500, { error: 'Something went wrong. Please try again.' });
+  const id = ref();
+  res.__exception = { ref: id, name: e && e.name, message: e && e.message, code: e && e.code, stack: e && e.stack && e.stack.split('\n').slice(0, 6).join(' | ') };
+  if (e && e.message === 'NO_DB') return send(res, 503, { error: 'The RSVP service is not connected to its database yet.', ref: id, reason: 'MONGODB_URI is not set' });
+  if (e && /Mongo|ECONNREFUSED|ENOTFOUND|querySrv|Server selection|timed out|authentication/i.test((e.name || '') + ' ' + (e.message || ''))) {
+    return send(res, 503, { error: 'The RSVP service cannot reach its database right now. Please try again in a minute.', ref: id, reason: 'database connection failed' });
+  }
+  send(res, 500, { error: 'Something went wrong. Please try again.', ref: id });
+};
+
+// Wrap every API function: catches anything thrown and logs one line per request.
+const route = (name, fn) => async (req, res) => {
+  const t0 = Date.now();
+  try { await fn(req, res); } catch (e) { fail(res, e); }
+  const entry = { route: name, method: req.method, status: res.statusCode, ms: Date.now() - t0 };
+  if (res.__error) entry.error = res.__error;
+  if (res.__exception) { entry.exception = res.__exception; log('error', entry); }
+  else log(res.statusCode >= 400 ? 'warn' : 'info', entry);
 };
 
 const body = async (req) => {
@@ -54,7 +74,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // ---------- stores ----------
 const mongoStore = async (uri) => {
   const { MongoClient } = require('mongodb');
-  const client = new MongoClient(uri, { maxPoolSize: 5 });
+  const client = new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 });
   await client.connect();
   const db = client.db(process.env.MONGODB_DB || 'wedding');
   const guests = db.collection('guests'), settings = db.collection('settings');
@@ -104,9 +124,11 @@ const store = () => {
     const uri = process.env.MONGODB_URI;
     if (!uri && ON_VERCEL) return Promise.reject(new Error('NO_DB'));
     if (!uri) console.warn('No MONGODB_URI: using an in-memory store. Data is lost when the server stops.');
-    cache.p = (uri ? mongoStore(uri) : Promise.resolve(memStore())).catch((e) => { cache.p = null; throw e; });
+    cache.p = (uri ? mongoStore(uri) : Promise.resolve(memStore()))
+      .then((s) => { log('info', { event: 'store ready', store: uri ? 'mongodb' : 'memory' }); return s; })
+      .catch((e) => { cache.p = null; log('error', { event: 'MongoDB connection failed', message: e.message, hint: 'Check MONGODB_URI, the database user password, and Atlas Network Access (allow 0.0.0.0/0 for Vercel).' }); throw e; });
   }
   return cache.p;
 };
 
-module.exports = { send, fail, body, clean, normPhone, firstName, normCode, isAdmin, isGate, uniqueCode, passOf, store, ADMIN_PASSWORD, GATE_PIN };
+module.exports = { route, log, send, fail, body, clean, normPhone, firstName, normCode, isAdmin, isGate, uniqueCode, passOf, store, ADMIN_PASSWORD, GATE_PIN };

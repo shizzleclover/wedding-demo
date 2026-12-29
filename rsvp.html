@@ -3,26 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>RSVP · Toluwanimi &amp; Olanrewaju</title>
 <meta name="claude:search" content="RSVP page for a wedding invitation site. Guests enter their name and phone, say if they will attend and leave a note, then receive a gold-edged entry pass with a QR code they can tilt. Also lets guests find a lost pass. Toluwanimi and Olanrewaju, 13 February 2027.">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--linen:#F2E6D3;--paper:#FFFCF6;--wine:#5E1A2B;--wine-d:#3E0F1C;--gold:#C9A97A;--muted:#6E4A44;--soft:#8A3A2E}
+:root{color-scheme:only light;--linen:#F2E6D3;--paper:#FFFCF6;--wine:#4A2B48;--wine-d:#2E2216;--gold:#C9A97A;--muted:#6E4A44;--soft:#8A3A2E}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--linen);color:var(--wine-d);font:16px/1.6 Jost,system-ui,sans-serif;display:flex;justify-content:center}
+body{margin:0;min-height:100vh;background:linear-gradient(rgba(250,244,234,.62),rgba(250,244,234,.62)),#E9D6A8 url(photos/bg-wall.jpg) center bottom/cover no-repeat fixed;color:var(--wine-d);font:16px/1.6 Montserrat,system-ui,sans-serif;display:flex;justify-content:center}
 .wrap{width:100%;max-width:440px;padding:20px 20px 32px;display:flex;flex-direction:column}
-h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(34px,9vw,42px);line-height:1.05;margin:4px 0 0;text-wrap:balance}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(34px,9vw,42px);line-height:1.05;margin:4px 0 0;text-wrap:balance}
 em{font-style:italic}
-.label{margin:0;font-family:Fraunces,serif;font-style:italic;font-size:17px;color:var(--soft)}
+.label{margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--soft)}
 label{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15px}
-input{min-height:50px;padding:0 14px;border:1px solid #D9C6A8;border-radius:4px;background:var(--paper);font:16px Jost,sans-serif;color:var(--wine-d)}
+input{min-height:50px;padding:0 14px;border:1px solid #D9C6A8;border-radius:4px;background:var(--paper);font:16px Montserrat,sans-serif;color:var(--wine-d)}
 a{color:var(--wine)}
+input::placeholder{color:#A08A7E;-webkit-text-fill-color:#A08A7E;opacity:1}
+input{-webkit-text-fill-color:var(--wine-d)}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
-.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:4px;border:0;background:var(--wine);color:var(--paper);font:500 16px Jost,sans-serif;text-decoration:none;cursor:pointer;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:4px;border:0;background:var(--wine);color:var(--paper);font:500 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;width:100%}
 .ghost{background:transparent;color:var(--wine);min-height:44px}
 .pick{display:flex;gap:10px}
-.pick button{flex:1;min-height:50px;border-radius:4px;border:1px solid #D9C6A8;background:var(--paper);color:var(--wine-d);font:500 15px Jost,sans-serif;cursor:pointer}
+.pick button{flex:1;min-height:50px;border-radius:4px;border:1px solid #D9C6A8;background:var(--paper);color:var(--wine-d);font:500 15px Montserrat,sans-serif;cursor:pointer}
 .pick button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
 .screen{display:flex;flex-direction:column;gap:18px;flex:1;margin-top:22px}
 .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px}
@@ -41,7 +44,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 <div class="wrap">
   <div style="display:flex;align-items:center;justify-content:space-between">
     <a href="index.html" style="font-weight:500;color:var(--wine)">Back to the invitation</a>
-    <div style="font:32px/1 'Pinyon Script',cursive">T&amp;L</div>
+    <div style="font:32px/1 Allura,cursive">T&amp;L</div>
   </div>
 
   <form class="screen" id="form" novalidate>
@@ -72,10 +75,10 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 
   <div class="screen" id="passView" hidden>
     <div class="flip"><div class="pass" id="pass">
-      <p style="margin:0;font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Entry pass, admits one</p>
-      <div style="font:34px/1.1 'Pinyon Script',cursive">Toluwanimi &amp; Olanrewaju</div>
+      <p style="margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;color:#E9C98F">Entry pass, admits one</p>
+      <div style="font:34px/1.1 Allura,cursive">Toluwanimi &amp; Olanrewaju</div>
       <div class="qr" id="qr" role="img" aria-label="Entry QR code"><canvas id="qrc"></canvas></div>
-      <div style="font:500 22px Fraunces,serif" id="guest">Guest</div>
+      <div style="font:500 22px 'Cormorant Garamond',serif" id="guest">Guest</div>
       <div style="font-size:15px;color:#E9C98F;font-weight:500">Code <span id="code"></span></div>
       <div style="font-size:14px;line-height:1.5;color:#EBD3BE">Saturday, 13 February 2027 · 1:00 PM<br>Trenchard Hall, University of Ibadan<br>Show this at the gate</div>
       <div class="sheen" id="sheen" aria-hidden="true"></div>
@@ -94,14 +97,19 @@ let attend = true;
 $('yes').onclick = () => { attend = true; $('yes').setAttribute('aria-pressed', 'true'); $('no').setAttribute('aria-pressed', 'false'); };
 $('no').onclick = () => { attend = false; $('no').setAttribute('aria-pressed', 'true'); $('yes').setAttribute('aria-pressed', 'false'); };
 
-const api = async (path, data) => {
-  let r;
-  try { r = await fetch('api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); }
-  catch (e) { throw new Error('Could not connect. Check your internet and try again.'); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+// Calls the backend; logs details to the browser console and gives people a readable message.
+const LOCAL = /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
+const NO_BACKEND = LOCAL ? 'The backend is not running. Stop "npx serve" and start the site with: node dev-server.js' : 'RSVP is temporarily unavailable. Please try again shortly, or call Inioluwa or Wale.';
+const call = async (path, data, headers) => {
+  const url = 'api/' + path; let r;
+  try { r = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: JSON.stringify(data) }); }
+  catch (e) { console.error('[api] network error', url, e); throw Object.assign(new Error('Could not connect. Check your internet and try again.'), { status: 0 }); }
+  const text = await r.text(); let j = null; try { j = JSON.parse(text); } catch (e) {}
+  if (!j) { console.error('[api] backend not reachable', { url, status: r.status, body: text.slice(0, 200) }); throw Object.assign(new Error(NO_BACKEND), { status: r.status }); }
+  if (!r.ok) { console.error('[api] error', Object.assign({ url, status: r.status }, j)); throw Object.assign(new Error((j.error || 'Something went wrong. Please try again.') + (j.ref ? ' (ref ' + j.ref + ')' : '')), { status: r.status }); }
   return j;
 };
+const api = (path, data) => call(path, data);
 const busy = (btn, on, label) => { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label; } else if (btn.dataset.l) btn.textContent = btn.dataset.l; };
 const err = (id, msg) => { $(id).textContent = msg || ''; $(id).hidden = !msg; };
 
@@ -151,21 +159,21 @@ if (location.hash === '#find') show('find');
 const passImage = async (p) => {
   const W = 1080, H = 1600, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  try { await Promise.all(['96px "Pinyon Script"', 'italic 44px Fraunces', '500 60px Fraunces', '600 44px Jost', '38px Jost'].map((f) => document.fonts.load(f))); } catch (e) {}
+  try { await Promise.all(['96px Allura', 'italic 44px "Cormorant Garamond"', '500 60px "Cormorant Garamond"', '600 44px Montserrat', '38px Montserrat'].map((f) => document.fonts.load(f))); } catch (e) {}
   g.fillStyle = '#5E1A2B'; g.fillRect(0, 0, W, H);
   const gold = g.createLinearGradient(0, 0, W, H); ['#F7E7C1', '#9C7A3C', '#F3DCA8', '#8A6A30'].forEach((col, i) => gold.addColorStop(i / 3, col));
   g.strokeStyle = gold; g.lineWidth = 8; g.strokeRect(34, 34, W - 68, H - 68); g.lineWidth = 2; g.strokeRect(58, 58, W - 116, H - 116);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillStyle = '#E9C98F'; g.font = 'italic 44px Fraunces, Georgia, serif'; g.fillText('Entry pass, admits one', W / 2, 170);
-  let fs = 96; g.font = fs + 'px "Pinyon Script", cursive'; while (g.measureText('Toluwanimi & Olanrewaju').width > 900 && fs > 50) { fs -= 4; g.font = fs + 'px "Pinyon Script", cursive'; }
+  g.fillStyle = '#E9C98F'; g.font = 'italic 44px "Cormorant Garamond", Georgia, serif'; g.fillText('Entry pass, admits one', W / 2, 170);
+  let fs = 96; g.font = fs + 'px Allura, cursive'; while (g.measureText('Toluwanimi & Olanrewaju').width > 900 && fs > 50) { fs -= 4; g.font = fs + 'px Allura, cursive'; }
   g.fillStyle = '#FFFCF6'; g.fillText('Toluwanimi & Olanrewaju', W / 2, 300);
   g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(250, 370, 580, 580, 24) : g.rect(250, 370, 580, 580); g.fill();
   drawQR(g, p.code, 270, 390, 540);
-  g.fillStyle = '#FFFCF6'; g.font = '500 60px Fraunces, Georgia, serif'; g.fillText(p.name, W / 2, 1050, 940);
-  g.fillStyle = '#E9C98F'; g.font = '600 44px Jost, sans-serif'; g.fillText('Code ' + p.code, W / 2, 1125);
-  g.fillStyle = '#EBD3BE'; g.font = '38px Jost, sans-serif';
+  g.fillStyle = '#FFFCF6'; g.font = '500 60px "Cormorant Garamond", Georgia, serif'; g.fillText(p.name, W / 2, 1050, 940);
+  g.fillStyle = '#E9C98F'; g.font = '600 44px Montserrat, sans-serif'; g.fillText('Code ' + p.code, W / 2, 1125);
+  g.fillStyle = '#EBD3BE'; g.font = '38px Montserrat, sans-serif';
   ['Saturday, 13 February 2027 · 1:00 PM', 'Trenchard Hall, University of Ibadan', 'Show this at the gate'].forEach((l, i) => g.fillText(l, W / 2, 1225 + i * 56));
-  g.fillStyle = '#E9C98F'; g.font = '600 36px Jost, sans-serif'; g.fillText('#CampToCovenant', W / 2, 1470);
+  g.fillStyle = '#E9C98F'; g.font = '600 36px Montserrat, sans-serif'; g.fillText('#CampToCovenant', W / 2, 1470);
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 };
 $('save').onclick = async () => {

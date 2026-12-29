@@ -1,10 +1,10 @@
 // POST /api/gate  (header x-gate-pin)
 //   { action: 'login' } | { action: 'checkin', code } | { action: 'search', q } | { action: 'stats' }
-const { send, fail, body, clean, normCode, isGate, GATE_PIN, store } = require('./_lib');
+const { route, send, fail, body, clean, normCode, isGate, GATE_PIN, store } = require('./_lib');
 
 const view = (g) => ({ name: g.name, code: g.code, phoneEnd: g.phone.slice(-4), attending: g.attending, revoked: !!g.revoked, checkedInAt: g.checkedInAt });
 
-module.exports = async (req, res) => {
+module.exports = route('gate', async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   if (!GATE_PIN) return send(res, 503, { error: 'Set GATE_PIN in the Vercel environment variables.' });
   if (!isGate(req)) return send(res, 401, { error: 'Wrong PIN.' });
@@ -33,4 +33,4 @@ module.exports = async (req, res) => {
 
     send(res, 400, { error: 'Unknown action.' });
   } catch (e) { fail(res, e); }
-};
+});

@@ -35,7 +35,7 @@ input{min-height:50px;padding:0 16px;border:1px solid #4A3A3E;border-radius:12px
   </div>
 
   <form id="login" style="display:flex;flex-direction:column;gap:12px;margin-top:20px">
-    <label style="display:flex;flex-direction:column;gap:6px;font-weight:500;color:#E9C98F">Gate PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Ask the couple or planner"></label>
+    <label style="display:flex;flex-direction:column;gap:6px;font-weight:500;color:#E9C98F">Gate password<input id="pin" type="password" autocomplete="current-password" placeholder="Ask the couple or planner"></label>
     <p class="err" id="lErr" hidden></p>
     <button class="btn" type="submit">Unlock</button>
   </form>
@@ -65,12 +65,21 @@ const $ = (id) => document.getElementById(id);
 const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 let pin = localStorage.getItem('tl-gate-pin') || '';
 
-const api = async (data) => {
-  const r = await fetch('api/gate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-gate-pin': pin }, body: JSON.stringify(data) });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { lock(); throw new Error(j.error || 'Wrong PIN.'); }
-  if (!r.ok) throw new Error(j.error || 'Network problem. Try again.');
+// Calls the backend; logs details to the browser console and gives people a readable message.
+const LOCAL = /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
+const NO_BACKEND = LOCAL ? 'The backend is not running. Stop "npx serve" and start the site with: node dev-server.js' : 'The check-in service is unavailable. Check the internet connection and try again.';
+const call = async (path, data, headers) => {
+  const url = 'api/' + path; let r;
+  try { r = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: JSON.stringify(data) }); }
+  catch (e) { console.error('[api] network error', url, e); throw Object.assign(new Error('Could not connect. Check your internet and try again.'), { status: 0 }); }
+  const text = await r.text(); let j = null; try { j = JSON.parse(text); } catch (e) {}
+  if (!j) { console.error('[api] backend not reachable', { url, status: r.status, body: text.slice(0, 200) }); throw Object.assign(new Error(NO_BACKEND), { status: r.status }); }
+  if (!r.ok) { console.error('[api] error', Object.assign({ url, status: r.status }, j)); throw Object.assign(new Error((j.error || 'Something went wrong. Please try again.') + (j.ref ? ' (ref ' + j.ref + ')' : '')), { status: r.status }); }
   return j;
+};
+const api = async (data) => {
+  try { return await call('gate', data, { 'x-gate-pin': pin }); }
+  catch (e) { if (e.status === 401) lock(); throw e; }
 };
 const stats = (j) => { if (j && j.checkedIn != null) { $('cnt').textContent = j.checkedIn; $('tot').textContent = j.attending; $('countBox').hidden = false; } };
 const unlock = async () => {
