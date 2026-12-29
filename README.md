@@ -1,26 +1,41 @@
-# Lorem & Ipsum wedding invitation
+# Toluwanimi & Olanrewaju wedding site
 
-Plain HTML/JS, no build step.
+Plain HTML pages plus a few small Vercel functions. Everything lives in this one folder.
 
-- index.html   the invitation (envelope intro, 3D flat-lay table, events, aso-ebi, story, RSVP, gifts)
-- rsvp.html    RSVP form, find-my-pass, 3D entry pass
-- gate.html    usher check-in screen (demo data)
-- three.min.js three.js r149, loaded locally by index.html
+| Page | What it is |
+|---|---|
+| `index.html` | The invitation (envelope, 3D table, details, story, gifts) |
+| `rsvp.html` | RSVP form, real QR entry pass, "Save pass image", find my pass |
+| `gate.html` | Usher check-in: scans passes with the phone camera (PIN protected) |
+| `admin.html` | Guest list, counts, check in / revoke / delete, seat limit, CSV export (password protected) |
+
+`api/` holds the backend (`rsvp`, `find`, `public`, `gate`, `admin`), using MongoDB.
+`vendor/` holds the QR generator (MIT) and QR scanner (Apache-2.0).
 
 ## Run locally
-Serve the folder (fonts and textures need http, not file://):
-    npx serve .        # or: python3 -m http.server 8080
+    node dev-server.js
+Open http://localhost:3000. With no database set, it uses a temporary in-memory store,
+admin password `admin` and gate PIN `1234`.
 
-## Deploy (free)
-Cloudflare Pages: Create project > Direct upload > drag this folder in.
-Netlify: app.netlify.com/drop > drag this folder in.
-Add the couple's domain in the dashboard afterwards.
+To use the real database locally:
+    npm install
+    MONGODB_URI="..." ADMIN_PASSWORD="..." GATE_PIN="..." node dev-server.js
 
-## Things to fill in
-- index.html: `const WEDDING = ''` -> e.g. '2027-04-17T10:00:00+01:00' to start the countdown
-- Names, dates, venues, account details: search for "Lorem", "Ipsum", "Dolor", "0123"
-- Events list: the EVENTS array in index.html
-- Dummy photos are drawn in code (photo() in index.html). To use real photos, load images
-  with THREE.TextureLoader and pass them to flat(...) in place of photo(i, pol).
-- RSVP and gate are front-end only for now; they need a backend (e.g. Supabase) to store
-  RSVPs, issue unique codes and validate scans.
+## Deploy to Vercel
+1. MongoDB Atlas (free): create a cluster, add a database user, and under Network Access allow
+   `0.0.0.0/0` (Vercel has no fixed IP). Copy the connection string.
+2. Push this folder to GitHub, then in Vercel: Add New > Project > import the repo.
+   Framework preset: Other. No build command.
+3. In the Vercel project: Settings > Environment Variables:
+   - `MONGODB_URI`     the Atlas connection string
+   - `ADMIN_PASSWORD`  password for admin.html
+   - `GATE_PIN`        PIN the ushers type on gate.html
+   - `SEAT_LIMIT`      optional, default 500 (can also be changed in admin.html)
+4. Redeploy. The admin and gate pages refuse to work until those variables are set.
+
+## Notes
+- One RSVP per phone number. RSVPing again with the same number updates it and keeps the same pass.
+- A pass works once at the gate. A second scan shows "Already checked in" with the time.
+- Revoking a guest in admin stops their pass and their "find my pass".
+- The camera needs https (Vercel gives you that) or localhost.
+- Photos: `photos/couple-*.jpg` are painted onto the prints on the 3D table (list in `PICS` in index.html).

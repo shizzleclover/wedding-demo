@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lorem &amp; Ipsum</title>
-<meta name="claude:search" content="A wedding invitation website that opens from a wax-sealed envelope into a scroll-driven 3D flat-lay of a linen table set with photos, flowers, rings and stationery. Guests read the events, aso-ebi colours, story and gift details, then RSVP for an entry pass. Sample couple and dummy text.">
+<title>Toluwanimi &amp; Olanrewaju</title>
+<meta name="claude:search" content="A wedding invitation website that opens from a wax-sealed envelope into a scroll-driven 3D flat-lay of a linen table set with photos, flowers, rings and stationery. Guests read the events, aso-ebi colours, story and gift details, then RSVP for an entry pass. Toluwanimi and Olanrewaju, 13 February 2027, Trenchard Hall, University of Ibadan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, formal, Nigerian wedding warmth.
    IDEA: a styled flat-lay shoot on a linen table, stationery and keepsakes.
    PICTURE: the table itself, shot from above, scrolling like a camera dolly.
-   COLOUR and TYPE: ivory linen, wine, champagne gold; Pinyon Script names, Fraunces, Jost.
+   COLOUR and TYPE: ivory linen with lavender damask, wine, lavender, champagne gold; Pinyon Script names, Fraunces, Jost.
    LAYOUT: one centred column of paper cards laid on the table. */
 :root{color-scheme:light;--linen:#EFE4D2;--paper:#FFFCF6;--wine:#5E1A2B;--wine-d:#3E0F1C;--champ:#D9B98A;--gold:#C9A97A;--muted:#6E4A44;--soft:#8A3A2E}
 *{box-sizing:border-box;min-width:0}
@@ -24,6 +24,7 @@ a{color:var(--wine)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:4px;border:0;background:var(--wine);color:var(--paper);font:500 16px Jost,sans-serif;text-decoration:none;cursor:pointer}
 .btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
 .label{margin:0;font-family:Fraunces,serif;font-style:italic;font-size:17px;color:var(--soft)}
+.plate{background:rgba(250,244,234,.84);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);border-radius:6px;box-shadow:0 12px 34px -14px rgba(60,20,10,.4)}
 .card{background:var(--paper);border-radius:4px;outline:1px solid var(--gold);outline-offset:-10px;box-shadow:0 2px 3px rgba(60,30,15,.12),0 22px 40px -12px rgba(60,30,15,.35)}
 @keyframes reveal{from{opacity:0;transform:translateY(40px) rotate(-1deg)}to{opacity:1;transform:none}}
 @supports (animation-timeline:view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 26%}}
@@ -33,6 +34,16 @@ a{color:var(--wine)}
 <body>
 
 <canvas id="scene" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0"></canvas>
+<div aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(94,26,43,0) 55%,rgba(94,26,43,.18) 100%)"></div>
+<style>
+#lb{position:fixed;inset:0;z-index:30;background:rgba(28,10,16,.9);display:flex;align-items:center;justify-content:center;padding:28px;opacity:0;transition:opacity .35s ease;cursor:zoom-out}
+#lb.on{opacity:1}
+#lb img{max-width:100%;max-height:100%;border:10px solid #FBF8F2;border-radius:2px;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:scale(.82) rotate(-3deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#lb.on img{transform:none}
+#lb button{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,252,246,.14);color:#FFFCF6;font-size:28px;line-height:1;cursor:pointer}
+.map{width:100%;height:220px;border:0;border-radius:4px;margin-top:12px;filter:saturate(.85) sepia(.1)}
+</style>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><img id="lbImg" alt="Toluwanimi and Olanrewaju"><button id="lbX" type="button" aria-label="Close photo">&times;</button></div>
 
 <style>
 #gate{position:fixed;inset:0;z-index:20;background:var(--wine);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center;transition:opacity .6s ease}
@@ -58,8 +69,8 @@ a{color:var(--wine)}
     <div class="back"></div>
     <div class="inv">
       <div style="font-family:Fraunces,serif;font-style:italic;font-size:14px;color:var(--soft)">The wedding of</div>
-      <div style="font:44px/1.15 'Pinyon Script',cursive;color:var(--wine-d)">Lorem &amp; Ipsum</div>
-      <div style="font-size:13px;color:var(--muted)">Saturday, Lorem Ipsum</div>
+      <div style="font:30px/1.15 'Pinyon Script',cursive;color:var(--wine-d)">Toluwanimi &amp; Olanrewaju</div>
+      <div style="font-size:13px;color:var(--muted)">Saturday, 13 February 2027</div>
     </div>
     <div class="front" aria-hidden="true">
       <i style="background:#E9D9BE;clip-path:polygon(0 0,50% 56%,0 100%)"></i>
@@ -67,7 +78,7 @@ a{color:var(--wine)}
       <i style="background:#F1E4CE;clip-path:polygon(0 100%,50% 50%,100% 100%)"></i>
     </div>
     <div class="flap" aria-hidden="true"></div>
-    <button class="seal" id="seal" aria-label="Break the seal and open the invitation"><span>L&amp;I</span></button>
+    <button class="seal" id="seal" aria-label="Break the seal and open the invitation"><span>T&amp;L</span></button>
   </div>
   <div class="hint">
     <p style="margin:0;font-family:Fraunces,serif;font-style:italic;font-size:21px;color:#F4EADB">Tap the seal to open</p>
@@ -86,7 +97,7 @@ a{color:var(--wine)}
 .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;z-index:2}
 .hero{height:100vh;min-height:620px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12vh 20px 40px;gap:14px}
 .names{width:min(560px,92vw);height:auto;overflow:visible}
-.names text{font-family:'Pinyon Script',cursive;font-size:96px;fill:var(--wine-d);fill-opacity:0;stroke:var(--wine-d);stroke-width:.8;stroke-dasharray:1400;stroke-dashoffset:1400}
+.names text{font-family:'Pinyon Script',cursive;font-size:96px;fill:var(--wine-d);fill-opacity:0;stroke:var(--wine-d);stroke-width:.8;stroke-dasharray:2400;stroke-dashoffset:2400}
 body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,ink 1.4s ease 2.4s forwards}
 @keyframes write{to{stroke-dashoffset:0}}
 @keyframes ink{to{fill-opacity:1;stroke-width:0}}
@@ -96,16 +107,20 @@ body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,in
 .tiles span{display:block;font-size:13px;margin-top:4px;color:#EBD3BE}
 </style>
 <header class="top">
-  <div style="font:34px/1 'Pinyon Script',cursive;color:var(--wine-d)">L&amp;I</div>
+  <div style="font:34px/1 'Pinyon Script',cursive;color:var(--wine-d)">T&amp;L</div>
   <a class="btn" href="rsvp.html" style="min-height:44px;padding:0 20px;font-size:15px">RSVP</a>
 </header>
 <section class="hero">
-  <p class="label">Together with their families</p>
-  <h1 style="margin:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Lorem &amp; Ipsum</span>
-    <svg class="names" viewBox="0 0 600 170" aria-hidden="true"><text x="300" y="118" text-anchor="middle">Lorem &amp; Ipsum</text></svg>
+  <div class="plate" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 20px 22px;max-width:580px;width:100%">
+  <p style="margin:0;max-width:460px;font-size:14px;line-height:1.6;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">The families of Dr. Femi &amp; Mrs. Omoyiola Owofadeju and Late Mr. Kehinde &amp; Mrs. Motunrayo Olowookere</p>
+  <p class="label">request the honour of your presence as</p>
+  <h1 style="margin:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Toluwanimi &amp; Olanrewaju</span>
+    <svg class="names" viewBox="0 0 600 250" aria-hidden="true"><text x="300" y="105" text-anchor="middle">Toluwanimi</text><text x="300" y="215" text-anchor="middle">&amp; Olanrewaju</text></svg>
   </h1>
-  <p style="margin:0;font-size:18px;color:var(--muted)">Saturday, Lorem Ipsum · Dolor</p>
+  <p class="label">begin their forever</p>
+  <p style="margin:0;font-size:18px;color:var(--muted)">Saturday, 13 February 2027 · 1:00 PM · Trenchard Hall, University of Ibadan</p>
   <div class="tiles" id="count"><div><b>--</b><span>days</span></div><div><b>--</b><span>hours</span></div><div><b>--</b><span>mins</span></div><div><b>--</b><span>secs</span></div></div>
+  </div>
   <p class="label" style="margin-top:22px;font-size:15px">Scroll gently</p>
 </section>
 
@@ -118,7 +133,7 @@ body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,in
 <style>
 .wrap{max-width:1040px;margin:0 auto}
 .sec{padding:10vh 20px;display:flex;flex-direction:column;justify-content:center}
-.head{text-align:center;margin-bottom:30px}
+.head{text-align:center;margin:0 auto 30px;width:fit-content;max-width:100%;padding:16px 26px;background:rgba(250,244,234,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:6px;box-shadow:0 12px 34px -14px rgba(60,20,10,.4)}
 .head h2{font-size:clamp(40px,9vw,60px);color:var(--wine-d)}
 .row{display:flex;flex-wrap:wrap;gap:20px}
 .ev{flex:1 1 270px;padding:30px 26px;display:flex;flex-direction:column;gap:6px}
@@ -131,8 +146,8 @@ body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,in
 <section id="events" class="sec" style="min-height:160vh">
   <div class="wrap">
     <div class="head reveal"><p class="label">The celebration</p><h2>Where &amp; <em>when</em></h2></div>
-    <div class="row" id="evs"></div>
-    <div class="reveal" style="text-align:center;margin-top:26px"><a class="btn" href="#">Save the date</a></div>
+    <div class="row" id="evs" style="justify-content:center"></div>
+    <div class="reveal" style="text-align:center;margin-top:26px"><a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Toluwanimi+%26+Olanrewaju%27s+Wedding&amp;dates=20270213T120000Z/20270213T180000Z&amp;location=Trenchard+Hall,+University+of+Ibadan,+Ibadan&amp;details=%23CampToCovenant" target="_blank" rel="noopener">Save the date</a></div>
   </div>
 </section>
 
@@ -147,13 +162,8 @@ body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,in
   <div class="wrap" style="display:flex;flex-direction:column;gap:18px">
     <div class="head reveal" style="margin-bottom:12px"><p class="label">Aso-ebi</p><h2>Colours of <em>the day</em></h2></div>
     <div class="row">
-      <article class="card sw reveal"><div class="f" style="background-color:#6B1E2E;background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.08) 6px,transparent 7px);background-size:12px 12px,30px 30px"></div><h3>Wine lace</h3><p>Traditional wedding</p><b>₦00,000 · 5 yards + gele</b></article>
-      <article class="card sw reveal"><div class="f" style="background-color:#FBF7F0;background-image:repeating-linear-gradient(45deg,rgba(120,90,60,.09) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(120,90,60,.07) 0 2px,transparent 2px 9px);box-shadow:inset 0 0 0 1px #E7D8BF"></div><h3>White damask</h3><p>White wedding</p><b>₦00,000 · 5 yards</b></article>
-      <article class="card sw reveal"><div class="f" style="background-color:#D9B98A;background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,250,235,.45) 48%,rgba(255,255,255,0) 66%),repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 1px,transparent 1px 5px)"></div><h3>Champagne satin</h3><p>Reception</p><b>₦00,000 · 4 yards</b></article>
-    </div>
-    <div class="reveal" style="background:var(--wine);color:var(--paper);border-radius:4px;padding:24px;box-shadow:0 22px 40px -12px rgba(60,20,10,.45);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
-      <div><p style="margin:0;font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Orders and enquiries</p><p style="margin:2px 0;font:22px Fraunces,serif">Lorem Ipsum · 0800 000 0000</p><p style="margin:0;font-size:15px;color:#EBD3BE">Order by Lorem Date. Pick up at Dolor Sit.</p></div>
-      <a class="btn" href="#" style="background:var(--paper);color:var(--wine)">Order on WhatsApp</a>
+      <article class="card sw reveal"><div class="f" style="background-color:#B9A2D8;background-image:radial-gradient(circle,rgba(255,255,255,.3) 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.12) 6px,transparent 7px);background-size:12px 12px,30px 30px"></div><h3>Lavender</h3><p>Colour of the day</p></article>
+      <article class="card sw reveal"><div class="f" style="background-color:#D9B98A;background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,250,235,.45) 48%,rgba(255,255,255,0) 66%),repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 1px,transparent 1px 5px)"></div><h3>Champagne gold</h3><p>Colour of the day</p></article>
     </div>
   </div>
 </section>
@@ -162,7 +172,7 @@ body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,in
   <div class="reveal" style="max-width:440px;margin-top:38vh;background:var(--wine);color:var(--paper);border-radius:4px;padding:32px 28px;outline:1px solid rgba(233,201,143,.6);outline-offset:-10px;box-shadow:0 22px 40px -12px rgba(60,20,10,.5);display:flex;flex-direction:column;gap:14px">
     <p class="label" style="color:#E9C98F">Our story</p>
     <h2 style="font-size:clamp(36px,8vw,48px)">How we <em>met</em></h2>
-    <p style="margin:0;color:#EBD3BE">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+    <p style="margin:0;color:#EBD3BE">Even though we graduated from the same higher institution, our paths only crossed in 2021 when we were deployed to Abia State for youth service. Umunna Bende brought us together. Platoon social director and Treasurer 😂😂😂 Our friendship kickstarted right from the camp and eventually blossomed into a wholesome love story which we have invited you to celebrate with us.</p>
   </div>
 </section>
 
@@ -173,7 +183,8 @@ body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,in
     <p style="margin:0;color:var(--muted)">RSVP to get your personal entry pass. Bring it on the day, it is your ticket in.</p>
     <a class="btn" href="rsvp.html" style="width:100%;max-width:300px">RSVP now</a>
     <a href="rsvp.html#find" style="font-weight:500">Lost your entry pass? Find it</a>
-    <p style="margin:6px 0 0;padding-top:14px;border-top:1px solid #E7D8BF;width:100%;font-size:15px;color:var(--muted)"><span id="seats">500</span> of 500 seats left. Your note joins the wishes on the table.</p>
+    <p style="margin:6px 0 0;padding-top:14px;border-top:1px solid #E7D8BF;width:100%;font-size:15px;color:var(--muted)"><span id="seats">500</span> of <span id="seatCap">500</span> seats left. Your note joins the wishes on the table.</p>
+    <p style="margin:0;font-size:15px;color:var(--muted)">Questions? Inioluwa <a href="tel:+2348103857434">0810 385 7434</a> · Wale <a href="tel:+2348039792688">0803 979 2688</a></p>
   </div>
 </section>
 
@@ -182,18 +193,17 @@ body.in .names text{animation:write 3.2s cubic-bezier(.4,0,.2,1) .3s forwards,in
     <p class="label" style="color:var(--wine)">Gifts</p>
     <h2 style="font-size:clamp(32px,7vw,42px)">Your presence <em>is enough</em></h2>
     <p style="margin:0;color:#4E2A26">If you would like to bless us further, you can send a gift here.</p>
-    <div style="font:34px Fraunces,serif;letter-spacing:1px;margin-top:6px;white-space:nowrap">0123 456 789</div>
-    <div style="color:#4E2A26">Lorem Bank · Ipsum Dolor Sit</div>
+    <div style="font:34px Fraunces,serif;letter-spacing:1px;margin-top:6px;white-space:nowrap">9750 933 705</div>
+    <div style="color:#4E2A26">Pocketapp · Piggyvest - Toluwanimi - Olowookere</div>
     <button class="btn" id="copy" style="margin-top:8px">Copy account number</button>
   </div>
 </section>
 
-<footer style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:0 24px 80px;text-align:center">
-  <div style="font:clamp(48px,13vw,64px)/1.1 'Pinyon Script',cursive;color:var(--wine-d)">Lorem &amp; Ipsum</div>
-  <div style="font-weight:500;color:var(--wine)">#LoremIpsum27</div>
-  <div style="color:var(--muted)">Lorem Ipsum · Dolor</div>
-  <p style="margin:18px 0 0;font-size:13px;color:var(--muted)">Sample couple and dummy text for preview.</p>
-</footer>
+<footer style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px 80px;text-align:center"><div class="plate" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 26px">
+  <div style="font:clamp(48px,13vw,64px)/1.1 'Pinyon Script',cursive;color:var(--wine-d)">Toluwanimi &amp; Olanrewaju</div>
+  <div style="font-weight:500;color:var(--wine)">#CampToCovenant</div>
+  <div style="color:var(--muted)">13 February 2027 · Ibadan</div>
+</div></footer>
 </main>
 
 <script src="three.min.js"></script>
@@ -204,14 +214,12 @@ const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch
 
 // events
 const EVENTS = [
-  { k: 'Morning', t: 'Traditional wedding', time: '10:00 AM', v: 'Lorem Ipsum Hall', a: '12 Dolor Sit Street, Amet', c: 'Wine', s: '#7A2335' },
-  { k: 'Afternoon', t: 'White wedding', time: '1:00 PM', v: 'Consectetur Chapel', a: '4 Adipiscing Road, Elit', c: 'White', s: '#FFFFFF' },
-  { k: 'Evening', t: 'Reception', time: '4:00 PM', v: 'Tempor Event Centre', a: '9 Incididunt Avenue, Labore', c: 'Champagne', s: '#D8B98A' }
+  { k: 'Saturday, 13 February 2027', t: 'The wedding', time: '1:00 PM', v: 'Trenchard Hall', a: 'University of Ibadan, Ibadan', c: 'Lavender &amp; champagne gold', s: 'linear-gradient(135deg,#B9A2D8 50%,#D9B98A 50%)', map: 'https://www.google.com/maps/search/?api=1&amp;query=Trenchard+Hall,+University+of+Ibadan', embed: 'https://maps.google.com/maps?q=Trenchard%20Hall%2C%20University%20of%20Ibadan&amp;z=16&amp;output=embed' }
 ];
-$('evs').innerHTML = EVENTS.map((e) => '<article class="card ev reveal"><p class="label" style="font-size:16px">' + e.k + '</p><h3>' + e.t + '</h3><div class="t">' + e.time + '</div><div class="v">' + e.v + '<br>' + e.a + '</div><div class="chip"><i style="background:' + e.s + '"></i>Colour of the day: <b style="color:#3E0F1C;font-weight:600">' + e.c + '</b></div><a href="#" style="margin-top:10px;font-weight:500">Get directions</a></article>').join('');
+$('evs').innerHTML = EVENTS.map((e) => '<article class="card ev reveal" style="max-width:460px"><p class="label" style="font-size:16px">' + e.k + '</p><h3>' + e.t + '</h3><div class="t">' + e.time + '</div><div class="v">' + e.v + '<br>' + e.a + '</div><div class="chip"><i style="background:' + e.s + '"></i>Colour of the day: <b style="color:#3E0F1C;font-weight:600">' + e.c + '</b></div><iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of ' + e.v + ', ' + e.a + '" src="' + e.embed + '"></iframe><a href="' + e.map + '" target="_blank" rel="noopener" style="margin-top:10px;font-weight:500">Get directions</a></article>').join('');
 
 // countdown (set the real date here)
-const WEDDING = '';
+const WEDDING = '2027-02-13T13:00:00+01:00';
 const tick = () => {
   const t = Date.parse(WEDDING), b = document.querySelectorAll('#count b');
   if (isNaN(t)) return;
@@ -223,7 +231,7 @@ tick(); setInterval(tick, 1000);
 
 $('copy').addEventListener('click', () => {
   const b = $('copy');
-  navigator.clipboard.writeText('0123456789').then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed, number is above'; });
+  navigator.clipboard.writeText('9750933705').then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed, number is above'; });
   setTimeout(() => { b.textContent = 'Copy account number'; }, 2200);
 });
 
@@ -231,45 +239,24 @@ $('copy').addEventListener('click', () => {
 let audio = null, muted = false;
 const startAudio = () => {
   if (audio) return;
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  try {
-    const ctx = new AC(), master = ctx.createGain(); master.gain.value = 0;
-    master.gain.linearRampToValueAtTime(0.32, ctx.currentTime + 3);
-    const rev = ctx.createConvolver(), len = ctx.sampleRate * 3.5, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let n = 0; n < len; n++) d[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / len, 2.6); }
-    rev.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.55;
-    master.connect(ctx.destination); master.connect(rev); rev.connect(wet); wet.connect(ctx.destination);
-    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    const chords = [[53, 57, 60, 64], [50, 53, 57, 60], [46, 50, 53, 57], [48, 52, 55, 62]], scale = [72, 74, 76, 79, 81, 84, 77];
-    let step = 0;
-    const play = () => {
-      const t0 = ctx.currentTime + 0.05, ch = chords[step % 4];
-      ch.forEach((m) => [-4, 4].forEach((det) => {
-        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), e = ctx.createGain();
-        o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = det; f.type = 'lowpass'; f.frequency.value = 1100;
-        e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(0.05, t0 + 1.4); e.gain.linearRampToValueAtTime(0.0001, t0 + 5.6);
-        o.connect(f); f.connect(e); e.connect(master); o.start(t0); o.stop(t0 + 5.8);
-      }));
-      for (let k = 0; k < 8; k++) {
-        if ((k * 5 + step * 3) % 7 > 3) continue;
-        const tn = t0 + k * 0.5, o = ctx.createOscillator(), e = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = hz(scale[(k * 3 + step * 2) % scale.length]);
-        e.gain.setValueAtTime(0, tn); e.gain.linearRampToValueAtTime(0.07, tn + 0.01); e.gain.exponentialRampToValueAtTime(0.0001, tn + 1.6);
-        o.connect(e); e.connect(master); o.start(tn); o.stop(tn + 1.7);
-      }
-      step++;
-    };
-    play(); setInterval(play, 4000);
-    audio = { ctx, master };
-  } catch (e) {}
+  audio = new Audio('music/song.mp3'); audio.loop = true; audio.volume = 0;
+  audio.play().catch(() => {});
+  let n = 0; const fi = setInterval(() => { n++; try { audio.volume = Math.min(0.7, n * 0.035); } catch (e) {} if (n >= 20) clearInterval(fi); }, 120);
 };
+document.addEventListener('visibilitychange', () => { if (!audio || muted) return; if (document.hidden) audio.pause(); else audio.play().catch(() => {}); });
 $('mute').addEventListener('click', () => {
   if (!audio) { startAudio(); return; }
-  muted = !muted;
-  const t = audio.ctx.currentTime; audio.master.gain.cancelScheduledValues(t);
-  audio.master.gain.setValueAtTime(audio.master.gain.value, t); audio.master.gain.linearRampToValueAtTime(muted ? 0 : 0.32, t + 0.6);
+  muted = !muted; audio.muted = muted;
+  if (!muted) audio.play().catch(() => {});
   $('icoOn').hidden = muted; $('icoOff').hidden = !muted; $('mute').setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
 });
+
+// photo lightbox
+const lb = $('lb'), lbImg = $('lbImg');
+const openLB = (src) => { lbImg.src = src; lb.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('on'))); $('lbX').focus(); buzz(10); };
+const closeLB = () => { lb.classList.remove('on'); setTimeout(() => { lb.hidden = true; }, 360); };
+lb.addEventListener('click', closeLB);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) closeLB(); });
 
 // envelope
 $('seal').addEventListener('click', () => {
@@ -280,6 +267,7 @@ $('seal').addEventListener('click', () => {
 });
 
 // ---------- the table ----------
+let LIVE = [];
 const T = window.THREE, cv = $('scene');
 const build = () => {
   const mobile = Math.min(innerWidth, innerHeight) < 700;
@@ -299,6 +287,12 @@ const build = () => {
   // linen
   const linen = mk(512, 512, (g, w, h) => {
     g.fillStyle = '#F4E2C6'; g.fillRect(0, 0, w, h);
+    const motif = (x, y) => {
+      g.save(); g.translate(x, y); g.fillStyle = 'rgba(126,90,150,.075)'; g.strokeStyle = 'rgba(126,90,150,.11)'; g.lineWidth = 3;
+      for (let a = 0; a < 8; a++) { g.save(); g.rotate(a * Math.PI / 4); g.beginPath(); g.ellipse(0, -78, 22, 54, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(0, -150, 9, 0, 7); g.fill(); g.restore(); }
+      g.beginPath(); g.arc(0, 0, 30, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 112, 0, 7); g.stroke(); g.restore();
+    };
+    motif(w / 2, h / 2); [[0, 0], [w, 0], [0, h], [w, h]].forEach((c) => motif(c[0], c[1]));
     for (let y = 0; y < h; y += 2) { g.fillStyle = 'rgba(120,90,60,' + (0.02 + Math.random() * 0.035) + ')'; g.fillRect(0, y, w, 1); }
     for (let x = 0; x < w; x += 2) { g.fillStyle = 'rgba(255,255,255,' + (0.02 + Math.random() * 0.05) + ')'; g.fillRect(x, 0, 1, h); }
     grain(g, w, h, 10);
@@ -328,35 +322,24 @@ const build = () => {
     return { m, s, x, z, y: m.position.y };
   };
 
-  // photos (dummy shoot, wine and gold tones)
-  const scene2d = (g, x0, y0, W, H, i) => {
-    const skies = [['#E9C99A', '#B9805A', '#5E1A2B'], ['#F3DDB5', '#C98F63', '#6B2236'], ['#D9B98A', '#8E4A3E', '#3A1220'], ['#2A0E18', '#4A1A28', '#7A3045'], ['#F6E6C8', '#D8B98A', '#7A2E3A']];
-    const sky = skies[i % 5], night = i % 5 === 3;
-    g.save(); g.beginPath(); g.rect(x0, y0, W, H); g.clip(); g.translate(x0, y0);
-    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, sky[2]); gr.addColorStop(0.55, sky[1]); gr.addColorStop(1, sky[0]);
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const sx = W * (0.3 + rnd() * 0.4), sy = H * (0.5 + rnd() * 0.12), sun = g.createRadialGradient(sx, sy, 0, sx, sy, W * 0.45);
-    sun.addColorStop(0, night ? 'rgba(255,220,170,0.25)' : 'rgba(255,244,214,0.9)'); sun.addColorStop(1, 'rgba(255,200,150,0)');
-    g.fillStyle = sun; g.fillRect(0, 0, W, H);
-    for (let b = 0; b < (night ? 40 : 18); b++) { g.fillStyle = night ? 'rgba(255,214,150,' + (0.25 + rnd() * 0.5) + ')' : 'rgba(255,240,220,' + (0.08 + rnd() * 0.15) + ')'; g.beginPath(); g.arc(rnd() * W, rnd() * H * 0.7, 4 + rnd() * 18, 0, Math.PI * 2); g.fill(); }
-    const ink = '#1A0B10'; g.fillStyle = ink;
-    g.beginPath(); g.moveTo(0, H * 0.88); g.quadraticCurveTo(W / 2, H * 0.82, W, H * 0.87); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-    const k = i % 6, cx = W / 2 + (rnd() - 0.5) * W * 0.1, base = H * 0.88, u = H / 640;
-    const groom = (x, l) => { g.beginPath(); g.arc(x + l, base - 318 * u, 25 * u, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 40 * u, base - 280 * u); g.quadraticCurveTo(x + l, base - 300 * u, x + 42 * u, base - 280 * u); g.lineTo(x + 34 * u, base - 140 * u); g.lineTo(x + 26 * u, base); g.lineTo(x - 28 * u, base); g.lineTo(x - 34 * u, base - 140 * u); g.closePath(); g.fill(); };
-    const bride = (x, l) => { g.beginPath(); g.arc(x + l, base - 296 * u, 22 * u, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + l, base - 324 * u, 36 * u, 18 * u, -0.2, Math.PI, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(x - 24 * u, base - 262 * u); g.quadraticCurveTo(x + l, base - 278 * u, x + 24 * u, base - 262 * u); g.lineTo(x + 18 * u, base - 170 * u); g.quadraticCurveTo(x + 70 * u, base - 60 * u, x + 90 * u, base); g.lineTo(x - 90 * u, base); g.quadraticCurveTo(x - 70 * u, base - 60 * u, x - 18 * u, base - 170 * u); g.closePath(); g.fill(); };
-    if (k === 0 || k === 3) { groom(cx - 46 * u, 14 * u); bride(cx + 46 * u, -12 * u); }
-    else if (k === 1) { groom(cx - 70 * u, 0); bride(cx + 70 * u, 0); }
-    else if (k === 2) bride(cx, 0);
-    else if (k === 4) { g.lineWidth = 14 * u; g.strokeStyle = '#E9C77F'; g.beginPath(); g.arc(cx - 40 * u, H / 2, 70 * u, 0, 7); g.stroke(); g.strokeStyle = '#F3DDA8'; g.beginPath(); g.arc(cx + 40 * u, H / 2 + 10 * u, 70 * u, 0, 7); g.stroke(); }
-    else groom(cx, 0);
-    g.restore();
+  // photos: real couple shoot, loaded from photos/ and painted onto paper prints
+  const pic = (src, done) => { const im = new Image(); im.onload = () => done(im); im.src = src; };
+  const cover = (g, im, x, y, w, h, fy) => { const s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) * fy, sw, sh, x, y, w, h); };
+  const PICS = ['photos/couple-1.jpg', 'photos/couple-2.jpg', 'photos/couple-3.jpg', 'photos/couple-4.jpg'];
+  const CAPS = ['Umunna Bende', 'Abia 2021', 'camp', 'covenant', 'forever', 'us'];
+  const photo = (i, pol) => {
+    const W = 630, H = pol ? 750 : 780, m = pol ? 36 : 27;
+    const t = mk(W, H, (g, w, h) => { g.fillStyle = '#FBF8F2'; g.fillRect(0, 0, w, h); g.fillStyle = '#E9DCC6'; g.fillRect(m, m, w - 2 * m, pol ? h - 165 : h - 2 * m); });
+    t.userData.src = PICS[i % PICS.length];
+    pic(t.userData.src, (im) => {
+      const g = t.image.getContext('2d');
+      cover(g, im, m, m, W - 2 * m, pol ? H - 165 : H - 2 * m, 0.25);
+      if (pol) { g.fillStyle = '#5E1A2B'; g.font = '45px "Pinyon Script", cursive'; g.textAlign = 'center'; g.fillText(CAPS[i % CAPS.length], W / 2, H - 54); }
+      grain(g, W, H, 8); t.needsUpdate = true;
+    });
+    return t;
   };
-  const photo = (i, pol) => mk(420, pol ? 500 : 520, (g, w, h) => {
-    g.fillStyle = '#FBF8F2'; g.fillRect(0, 0, w, h);
-    if (pol) scene2d(g, 24, 24, w - 48, h - 110, i); else scene2d(g, 18, 18, w - 36, h - 36, i);
-    if (pol) { g.fillStyle = '#5E1A2B'; g.font = '30px "Pinyon Script", cursive'; g.textAlign = 'center'; g.fillText(['lorem', 'ipsum', 'dolor', 'amet', 'tempor', 'magna'][i % 6], w / 2, h - 36); }
-    grain(g, w, h, 12);
-  });
+  const inviteCard = (() => { const t = mk(766, 1080, (g, w, h) => { g.fillStyle = '#EFE6EE'; g.fillRect(0, 0, w, h); }); t.userData.src = 'photos/invite.jpg'; pic('photos/invite.jpg', (im) => { cover(t.image.getContext('2d'), im, 0, 0, 766, 1080, 0.5); t.needsUpdate = true; }); return t; })();
 
   // botanicals
   const sprig = (kind) => mk(512, 512, (g, w, h) => {
@@ -372,17 +355,17 @@ const build = () => {
       g.strokeStyle = '#8C8A6E'; g.lineWidth = 2;
       for (let b = 0; b < 9; b++) { const ex = 120 + Math.random() * 300, ey = 60 + Math.random() * 280; g.beginPath(); g.moveTo(250, 480); g.quadraticCurveTo(250, 300, ex, ey); g.stroke();
         for (let d = 0; d < 14; d++) { g.fillStyle = 'rgba(255,253,246,.95)'; g.beginPath(); g.arc(ex + (Math.random() - 0.5) * 60, ey + (Math.random() - 0.5) * 50, 5 + Math.random() * 4, 0, 7); g.fill(); } }
-    } else if (kind === 'rose') {
-      const cx = 256, cy = 256;
-      g.fillStyle = '#4A1220'; g.beginPath(); g.arc(cx, cy, 200, 0, 7); g.fill();
-      for (let r = 190; r > 20; r -= 16) { for (let a = 0; a < 6; a++) { const an = a / 6 * Math.PI * 2 + r * 0.05; g.fillStyle = r % 32 ? '#6B1E2E' : '#7E2638'; g.beginPath(); g.arc(cx + Math.cos(an) * (200 - r) * 0.12, cy + Math.sin(an) * (200 - r) * 0.12, r, an, an + 1.6); g.lineTo(cx, cy); g.fill(); g.strokeStyle = 'rgba(30,5,10,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, an, an + 1.2); g.stroke(); } }
-      g.fillStyle = '#3A0E18'; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.fill();
-    } else if (kind === 'petal') {
-      const gr = g.createRadialGradient(240, 220, 20, 256, 256, 220); gr.addColorStop(0, '#8A2A40'); gr.addColorStop(1, '#5E1A2B');
+    } else if (kind === 'rose' || kind === 'lrose') {
+      const cx = 256, cy = 256, P = kind === 'lrose' ? ['#6E5296', '#A98BC9', '#BBA3D9', '#5A3F7E'] : ['#4A1220', '#6B1E2E', '#7E2638', '#3A0E18'];
+      g.fillStyle = P[0]; g.beginPath(); g.arc(cx, cy, 200, 0, 7); g.fill();
+      for (let r = 190; r > 20; r -= 16) { for (let a = 0; a < 6; a++) { const an = a / 6 * Math.PI * 2 + r * 0.05; g.fillStyle = r % 32 ? P[1] : P[2]; g.beginPath(); g.arc(cx + Math.cos(an) * (200 - r) * 0.12, cy + Math.sin(an) * (200 - r) * 0.12, r, an, an + 1.6); g.lineTo(cx, cy); g.fill(); g.strokeStyle = 'rgba(30,5,10,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, an, an + 1.2); g.stroke(); } }
+      g.fillStyle = P[3]; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.fill();
+    } else if (kind === 'petal' || kind === 'lpetal') {
+      const gr = g.createRadialGradient(240, 220, 20, 256, 256, 220); gr.addColorStop(0, kind === 'lpetal' ? '#C7B2E2' : '#8A2A40'); gr.addColorStop(1, kind === 'lpetal' ? '#9A7CC0' : '#5E1A2B');
       g.fillStyle = gr; g.beginPath(); g.moveTo(256, 40); g.bezierCurveTo(470, 60, 480, 400, 256, 480); g.bezierCurveTo(40, 400, 50, 60, 256, 40); g.fill();
     }
   });
-  const T_euc = sprig('euc'), T_pam = sprig('pampas'), T_br = sprig('breath'), T_rose = sprig('rose'), T_pet = sprig('petal');
+  const T_euc = sprig('euc'), T_pam = sprig('pampas'), T_br = sprig('breath'), T_rose = sprig('rose'), T_pet = sprig('petal'), T_lrose = sprig('lrose'), T_lpet = sprig('lpetal');
 
   // stationery
   const envelope = mk(512, 340, (g, w, h) => {
@@ -390,7 +373,7 @@ const build = () => {
     g.beginPath(); g.moveTo(0, 0); g.lineTo(w / 2, h * 0.55); g.lineTo(w, 0); g.moveTo(0, h); g.lineTo(w * 0.42, h * 0.48); g.moveTo(w, h); g.lineTo(w * 0.58, h * 0.48); g.stroke();
     g.fillStyle = '#7A1F31'; g.beginPath(); g.arc(w / 2, h * 0.55, 44, 0, 7); g.fill();
     g.strokeStyle = 'rgba(233,201,143,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, h * 0.55, 32, 0, 7); g.stroke();
-    g.fillStyle = '#E9C98F'; g.font = '30px "Pinyon Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L&I', w / 2, h * 0.55 + 2);
+    g.fillStyle = '#E9C98F'; g.font = '30px "Pinyon Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('T&L', w / 2, h * 0.55 + 2);
     grain(g, w, h, 8);
   });
   const note = (txt, who, tilt) => mk(420, 280, (g, w, h) => {
@@ -403,7 +386,7 @@ const build = () => {
     grain(g, w, h, 8);
   });
   const fabric = (kind) => mk(400, 400, (g, w, h) => {
-    if (kind === 0) { g.fillStyle = '#6B1E2E'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < w; x += 12) { g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); } for (let y = 0; y < h; y += 30) for (let x = 0; x < w; x += 30) { g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.stroke(); } }
+    if (kind === 0) { g.fillStyle = '#B9A2D8'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < w; x += 12) { g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); } for (let y = 0; y < h; y += 30) for (let x = 0; x < w; x += 30) { g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.stroke(); } }
     else if (kind === 1) { g.fillStyle = '#FBF7F0'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(120,90,60,.12)'; g.lineWidth = 2; for (let i = -h; i < w; i += 10) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i + h, 0); g.lineTo(i, h); g.stroke(); } }
     else { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#CFAE7E'); gr.addColorStop(0.48, '#F1DDB8'); gr.addColorStop(1, '#C9A571'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.12)'; for (let x = 0; x < w; x += 5) g.fillRect(x, 0, 1, h); }
     g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h * 0.62, w, 3); grain(g, w, h, 10);
@@ -415,7 +398,7 @@ const build = () => {
     [[0, 0], [0.42, 0.18]].forEach((o) => { const m = new T.Mesh(new T.TorusGeometry(0.34, 0.06, 20, 64), goldMat); m.rotation.x = -Math.PI / 2 + 0.05; m.position.set(x + o[0] * Math.cos(r), 0.06, z + o[1]); scene.add(m); });
     shadow(1.1, 0.7, x + 0.2, z + 0.05, r, 0.35, true);
   };
-  const sealTop = mk(256, 256, (g) => { g.fillStyle = '#7A1F31'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(233,201,143,.6)'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 92, 0, 7); g.stroke(); g.fillStyle = '#E9C98F'; g.font = '90px "Pinyon Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L&I', 128, 136); });
+  const sealTop = mk(256, 256, (g) => { g.fillStyle = '#7A1F31'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(233,201,143,.6)'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 92, 0, 7); g.stroke(); g.fillStyle = '#E9C98F'; g.font = '90px "Pinyon Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('T&L', 128, 136); });
   const seal = (x, z, r) => {
     const side = new T.MeshStandardMaterial({ color: 0x6e1b2c, roughness: 0.45 }), top = new T.MeshStandardMaterial({ map: sealTop, roughness: 0.45 });
     const m = new T.Mesh(new T.CylinderGeometry(0.3, 0.33, 0.08, 40), [side, top, side]); m.position.set(x, 0.045, z); m.rotation.y = r; scene.add(m);
@@ -450,13 +433,14 @@ const build = () => {
   flat(T_rose, 0.95, 0.95, 2.5, -19.5, 1, { alpha: true });
   seal(2.3, -22.2, 0.4);
   flat(T_pam, 2.6, 2.6, 3.2, -17, 2.2, { alpha: true });
+  const invite = flat(inviteCard, 1.5, 2.12, -2.1, -19.2, 0.12, { rough: 0.7 });
   // aso-ebi fabrics
-  [[-1.6, -26.2, 0.22, 0], [0.2, -27.1, -0.12, 1], [1.8, -26, 0.16, 2]].forEach((f) => flat(fabric(f[3]), 1.7, 1.7, f[0], f[1], f[2], { rough: f[3] === 2 ? 0.45 : 0.95 }));
+  [[-1.6, -26.2, 0.22, 0], [0.2, -27.1, -0.12, 2], [1.8, -26, 0.16, 0]].forEach((f) => flat(fabric(f[3]), 1.7, 1.7, f[0], f[1], f[2], { rough: f[3] === 2 ? 0.45 : 0.95 }));
   // story
   photos.push(flat(photo(13, false), 2.6, 3.2, 0.8, -32.4, -0.06, { rough: 0.6 }));
   flat(T_euc, 2.6, 2.6, -2.4, -34, -0.6, { alpha: true });
   // rsvp wishes
-  const W = [['Lorem ipsum dolor sit amet, consectetur adipiscing. Congratulations!', 'Lorem'], ['Sed do eiusmod tempor incididunt ut labore et dolore.', 'Dolor'], ['Ut enim ad minim veniam. God bless your home.', 'Amet'], ['Duis aute irure dolor in reprehenderit in voluptate.', 'Tempor'], ['Excepteur sint occaecat cupidatat. Forever to go!', 'Magna'], ['Nemo enim ipsam voluptatem quia voluptas sit.', 'Velit']];
+  const W = LIVE.map((w) => [w.text, '' + w.who]).concat([['From camp to covenant. Congratulations!', 'Umunna Bende'], ['God bless your home with love and laughter.', 'Family'], ['So happy for you both. Forever to go!', 'Friends'], ['Platoon love turned forever love.', 'Corpers'], ['May your joy never run dry.', 'With love'], ['Happy married life, Tolu!', 'Cheers']]).slice(0, 6);
   W.forEach((w, i) => { const side = i % 2 ? 1 : -1; flat(note(w[0], w[1], i % 2), 1.5, 1, side * (1.7 + rnd() * 0.7), -36.5 - i * 1.0, (rnd() - 0.5) * 0.6); });
   seal(-2.4, -40.4, 1.2);
   // gifts & end
@@ -464,8 +448,14 @@ const build = () => {
   rings(-1.7, -45.4, -0.4);
   [[2.2, -47.2, 0.5], [2.8, -46.6, 0.38]].forEach((r) => flat(T_rose, r[2] * 2, r[2] * 2, r[0], r[1], rnd() * 6, { alpha: true }));
   flat(T_euc, 2.6, 2.6, -2.6, -48.5, 0.9, { alpha: true });
+  // flower clusters along both edges
+  for (let z = -2, i = 0; z > -50; z -= 4.2, i++) {
+    const side = i % 2 ? 1 : -1, ex = side * (mobile ? 2.9 : 4.4) + (rnd() - 0.5) * 0.5, ez = z + (rnd() - 0.5) * 1.2;
+    flat(i % 3 ? T_euc : T_br, 1.9, 1.9, ex + side * 0.3, ez + 0.5, rnd() * 6, { alpha: true });
+    [[0, 0, 0.5], [side * -0.45, 0.4, 0.36], [side * 0.2, -0.55, 0.32]].forEach((r, k) => flat((i + k) % 2 ? T_rose : T_lrose, r[2] * 2, r[2] * 2, ex + r[0], ez + r[1], rnd() * 6, { alpha: true }));
+  }
   // petals everywhere
-  for (let i = 0; i < (mobile ? 70 : 120); i++) { const s = 0.16 + rnd() * 0.12; flat(T_pet, s, s * 1.2, (rnd() - 0.5) * (mobile ? 6.4 : 10), 4 - rnd() * 54, rnd() * 6, { alpha: true }); }
+  for (let i = 0; i < (mobile ? 70 : 120); i++) { const s = 0.16 + rnd() * 0.12; flat(i % 3 ? T_pet : T_lpet, s, s * 1.2, (rnd() - 0.5) * (mobile ? 6.4 : 10), 4 - rnd() * 54, rnd() * 6, { alpha: true }); }
 
   // camera path: scroll (in screen heights) -> table depth
   const K = [[0, 0], [100, -4], [300, -16.5], [460, -24], [580, -30], [690, -36], [800, -42], [870, -46]];
@@ -480,6 +470,12 @@ const build = () => {
   addEventListener('resize', resize); resize();
   const ptr = { x: 0, y: 0 };
   addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+  // tap a print to see the full photo
+  const tappable = photos.map((p) => p.m).concat(invite.m), ray = new T.Raycaster(), v2 = new T.Vector2();
+  const blocked = (el) => !el.closest || el.closest('a,button,input,iframe,.card,.reveal,#gate,#lb,header');
+  const pick = (e) => { v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v2, camera); const h = ray.intersectObjects(tappable, false)[0]; return h ? h.object.material.map.userData.src : null; };
+  addEventListener('click', (e) => { if (!lb.hidden || blocked(e.target)) return; const src = pick(e); if (src) openLB(src); });
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; document.body.style.cursor = !blocked(e.target) && pick(e) ? 'zoom-in' : ''; }, { passive: true });
 
   let cz = 0, cx = 0, last = performance.now();
   const frame = (now) => {
@@ -502,7 +498,13 @@ const build = () => {
 };
 if (T && cv) {
   const fl = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('30px "Pinyon Script"'), document.fonts.load('italic 25px Fraunces')]) : Promise.resolve();
-  fl.then(build, build);
+  const live = fetch('api/public').then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j) return;
+    $('seats').textContent = j.seatsLeft; $('seatCap').textContent = j.seatLimit;
+    LIVE = (j.wishes || []).filter((w) => w && w.text).slice(0, 6);
+  }).catch(() => {});
+  const wait = Promise.race([live, new Promise((ok) => setTimeout(ok, 1500))]);
+  Promise.all([fl.catch(() => {}), wait]).then(build, build);
 }
 }
 </script>

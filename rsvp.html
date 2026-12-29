@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RSVP · Lorem &amp; Ipsum</title>
-<meta name="claude:search" content="RSVP page for a wedding invitation site. Guests enter their name and phone, say if they will attend and leave a note, then receive a gold-edged entry pass with a QR code they can tilt. Also lets guests find a lost pass. Sample couple and dummy text.">
+<title>RSVP · Toluwanimi &amp; Olanrewaju</title>
+<meta name="claude:search" content="RSVP page for a wedding invitation site. Guests enter their name and phone, say if they will attend and leave a note, then receive a gold-edged entry pass with a QR code they can tilt. Also lets guests find a lost pass. Toluwanimi and Olanrewaju, 13 February 2027.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--linen:#F2E6D3;--paper:#FFFCF6;--wine:#5E1A2B;--wine-d:#3E0F1C;--gold:#C9A97A;--muted:#6E4A44;--soft:#8A3A2E}
@@ -17,6 +17,7 @@ em{font-style:italic}
 .label{margin:0;font-family:Fraunces,serif;font-style:italic;font-size:17px;color:var(--soft)}
 label{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15px}
 input{min-height:50px;padding:0 14px;border:1px solid #D9C6A8;border-radius:4px;background:var(--paper);font:16px Jost,sans-serif;color:var(--wine-d)}
+a{color:var(--wine)}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:4px;border:0;background:var(--wine);color:var(--paper);font:500 16px Jost,sans-serif;text-decoration:none;cursor:pointer;width:100%}
 .ghost{background:transparent;color:var(--wine);min-height:44px}
@@ -30,7 +31,9 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 .flip{animation:flipin 1.2s cubic-bezier(.2,.8,.2,1) both;perspective:900px}
 .pass{position:relative;border-radius:10px;border:2px solid transparent;background:linear-gradient(var(--wine),var(--wine)) padding-box,linear-gradient(135deg,#F7E7C1,#9C7A3C,#F3DCA8,#8A6A30) border-box;color:var(--paper);padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;touch-action:none;will-change:transform}
 .sheen{position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,240,210,.3) 50%,rgba(255,255,255,0) 65%);background-size:260% 100%}
-.qr{width:184px;height:184px;padding:12px;background:#fff;border-radius:8px;display:grid;grid-template-columns:repeat(21,minmax(0,1fr))}
+.qr{width:196px;height:196px;padding:10px;background:#fff;border-radius:8px}
+.qr canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.btn[disabled]{opacity:.6;cursor:wait}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -38,7 +41,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 <div class="wrap">
   <div style="display:flex;align-items:center;justify-content:space-between">
     <a href="index.html" style="font-weight:500;color:var(--wine)">Back to the invitation</a>
-    <div style="font:32px/1 'Pinyon Script',cursive">L&amp;I</div>
+    <div style="font:32px/1 'Pinyon Script',cursive">T&amp;L</div>
   </div>
 
   <form class="screen" id="form" novalidate>
@@ -48,37 +51,40 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
     <div style="display:flex;flex-direction:column;gap:8px"><span style="font-weight:500;font-size:15px">Will you attend?</span>
       <div class="pick"><button type="button" id="yes" aria-pressed="true">Joyfully, yes</button><button type="button" id="no" aria-pressed="false">Sadly, no</button></div></div>
     <label>A note for the couple<input id="note" placeholder="Wishes, prayers... (optional)"></label>
-    <p class="err" id="err" hidden>Please add your name and phone number.</p>
-    <div class="foot"><button class="btn" type="submit">Send RSVP</button><button class="btn ghost" type="button" id="toFind">Already responded? Find my pass</button></div>
+    <p class="err" id="err" hidden role="alert"></p>
+    <p style="margin:0;font-size:14px;color:var(--muted)">Questions? Inioluwa <a href="tel:+2348103857434">0810 385 7434</a> · Wale <a href="tel:+2348039792688">0803 979 2688</a></p>
+    <div class="foot"><button class="btn" type="submit" id="send">Send RSVP</button><button class="btn ghost" type="button" id="mine" hidden>View my saved pass</button><button class="btn ghost" type="button" id="toFind">Already responded? Find my pass</button></div>
   </form>
 
   <form class="screen" id="find" hidden novalidate>
     <div><p class="label">Lost your pass?</p><h1>Find my <em>entry pass</em></h1><p style="margin:10px 0 0;color:var(--muted)">Enter the phone number and first name you used to RSVP.</p></div>
-    <label>Phone number<input type="tel" placeholder="080..."></label>
-    <label>First name<input placeholder="First name"></label>
-    <div class="foot"><button class="btn" type="submit">Show my pass</button><button class="btn ghost" type="button" id="toForm">Not responded yet? RSVP</button></div>
+    <label>Phone number<input id="fPhone" type="tel" autocomplete="tel" placeholder="080..."></label>
+    <label>First name<input id="fName" autocomplete="given-name" placeholder="First name"></label>
+    <p class="err" id="fErr" hidden role="alert"></p>
+    <div class="foot"><button class="btn" type="submit" id="fSend">Show my pass</button><button class="btn ghost" type="button" id="toForm">Not responded yet? RSVP</button></div>
   </form>
 
   <div class="screen" id="thanks" hidden style="justify-content:center;text-align:center;align-items:center">
     <h1>We will <em>miss you</em></h1>
-    <p style="margin:0;color:var(--muted)">Thank you for letting us know. Changed your mind? You can respond again while seats are open.</p>
+    <p style="margin:0;color:var(--muted)">Thank you for letting us know. Changed your mind? RSVP again with the same phone number while seats are open.</p>
     <button class="btn ghost" type="button" id="again" style="width:auto;padding:0 20px">Back to RSVP</button>
   </div>
 
   <div class="screen" id="passView" hidden>
     <div class="flip"><div class="pass" id="pass">
       <p style="margin:0;font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Entry pass, admits one</p>
-      <div style="font:40px/1.1 'Pinyon Script',cursive">Lorem &amp; Ipsum</div>
-      <div class="qr" id="qr" role="img" aria-label="Entry QR code"></div>
-      <div style="font:500 22px Fraunces,serif" id="guest">Lorem Ipsum</div>
-      <div style="font-size:15px;color:#E9C98F;font-weight:500">Code LI-7K2Q</div>
-      <div style="font-size:14px;line-height:1.5;color:#EBD3BE">Saturday, Lorem Ipsum · Tempor Event Centre<br>Show this at the gate</div>
+      <div style="font:34px/1.1 'Pinyon Script',cursive">Toluwanimi &amp; Olanrewaju</div>
+      <div class="qr" id="qr" role="img" aria-label="Entry QR code"><canvas id="qrc"></canvas></div>
+      <div style="font:500 22px Fraunces,serif" id="guest">Guest</div>
+      <div style="font-size:15px;color:#E9C98F;font-weight:500">Code <span id="code"></span></div>
+      <div style="font-size:14px;line-height:1.5;color:#EBD3BE">Saturday, 13 February 2027 · 1:00 PM<br>Trenchard Hall, University of Ibadan<br>Show this at the gate</div>
       <div class="sheen" id="sheen" aria-hidden="true"></div>
     </div></div>
-    <p style="margin:0;font-size:15px;color:var(--muted);text-align:center">Tilt it, it is yours. Screenshot it now: one pass, one person, and it stops working once scanned.</p>
-    <div class="foot"><a class="btn" href="index.html">Back to the invitation</a></div>
+    <p style="margin:0;font-size:15px;color:var(--muted);text-align:center">Tilt it, it is yours. Save it now: one pass, one person, and it stops working once scanned.</p>
+    <div class="foot"><button class="btn" type="button" id="save">Save pass image</button><a class="btn ghost" href="index.html">Back to the invitation</a></div>
   </div>
 </div>
+<script src="vendor/qrcode.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -87,23 +93,96 @@ const show = (id) => { ['form', 'find', 'thanks', 'passView'].forEach((s) => { $
 let attend = true;
 $('yes').onclick = () => { attend = true; $('yes').setAttribute('aria-pressed', 'true'); $('no').setAttribute('aria-pressed', 'false'); };
 $('no').onclick = () => { attend = false; $('no').setAttribute('aria-pressed', 'true'); $('yes').setAttribute('aria-pressed', 'false'); };
-const openPass = (name) => { $('guest').textContent = name || 'Lorem Ipsum'; show('passView'); buzz([20, 40, 20]); };
-$('form').addEventListener('submit', (e) => {
+
+const api = async (path, data) => {
+  let r;
+  try { r = await fetch('api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); }
+  catch (e) { throw new Error('Could not connect. Check your internet and try again.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  return j;
+};
+const busy = (btn, on, label) => { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label; } else if (btn.dataset.l) btn.textContent = btn.dataset.l; };
+const err = (id, msg) => { $(id).textContent = msg || ''; $(id).hidden = !msg; };
+
+// real QR code for the guest's code
+const qrMatrix = (text) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q; };
+const drawQR = (g, text, x, y, size, dark) => {
+  const q = qrMatrix(text), n = q.getModuleCount(), m = size / (n + 4);
+  g.fillStyle = '#fff'; g.fillRect(x, y, size, size); g.fillStyle = dark || '#1C0C0E';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(Math.floor(x + (c + 2) * m), Math.floor(y + (r + 2) * m), Math.ceil(m), Math.ceil(m));
+};
+
+let current = null;
+const KEY = 'tl-pass';
+const openPass = (p) => {
+  current = { name: p.name, code: p.code };
+  try { localStorage.setItem(KEY, JSON.stringify(current)); } catch (e) {}
+  $('guest').textContent = p.name; $('code').textContent = p.code;
+  const c = $('qrc'); c.width = c.height = 352; drawQR(c.getContext('2d'), p.code, 0, 0, 352);
+  show('passView'); buzz([20, 40, 20]);
+};
+const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } })();
+if (saved && saved.code) { $('mine').hidden = false; $('mine').onclick = () => openPass(saved); }
+
+$('form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const n = $('name').value.trim(), p = $('phone').value.trim();
-  if (!n || !p) { $('err').hidden = false; return; }
-  $('err').hidden = true;
-  if (attend) openPass(n); else show('thanks');
+  const name = $('name').value.trim(), phone = $('phone').value.trim();
+  if (!name || !phone) return err('err', 'Please add your name and phone number.');
+  err('err'); busy($('send'), true, 'Sending...');
+  try {
+    const p = await api('rsvp', { name, phone, attending: attend, note: $('note').value.trim() });
+    if (p.attending) openPass(p); else { try { localStorage.removeItem(KEY); } catch (e2) {} show('thanks'); }
+  } catch (x) { err('err', x.message); }
+  busy($('send'), false);
 });
-$('find').addEventListener('submit', (e) => { e.preventDefault(); openPass(''); });
+$('find').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const phone = $('fPhone').value.trim(), firstName = $('fName').value.trim();
+  if (!phone || !firstName) return err('fErr', 'Please enter your phone number and first name.');
+  err('fErr'); busy($('fSend'), true, 'Looking...');
+  try { openPass(await api('find', { phone, firstName })); } catch (x) { err('fErr', x.message); }
+  busy($('fSend'), false);
+});
 $('toFind').onclick = () => show('find'); $('toForm').onclick = () => show('form'); $('again').onclick = () => show('form');
 if (location.hash === '#find') show('find');
 
-// QR (sample pattern)
-const fin = (r, c, R, C) => { const y = r - R, x = c - C; if (y < 0 || x < 0 || y > 6 || x > 6) return null; return y === 0 || y === 6 || x === 0 || x === 6 || (y > 1 && y < 5 && x > 1 && x < 5); };
-let q = '';
-for (let r = 0; r < 21; r++) for (let c = 0; c < 21; c++) { let v = fin(r, c, 0, 0); if (v === null) v = fin(r, c, 0, 14); if (v === null) v = fin(r, c, 14, 0); if (v === null) v = ((r * 7 + c * 13 + r * c) % 5) < 2; q += '<i style="aspect-ratio:1;background:' + (v ? '#1C0C0E' : '#fff') + '"></i>'; }
-$('qr').innerHTML = q;
+// save the pass as an image
+const passImage = async (p) => {
+  const W = 1080, H = 1600, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  try { await Promise.all(['96px "Pinyon Script"', 'italic 44px Fraunces', '500 60px Fraunces', '600 44px Jost', '38px Jost'].map((f) => document.fonts.load(f))); } catch (e) {}
+  g.fillStyle = '#5E1A2B'; g.fillRect(0, 0, W, H);
+  const gold = g.createLinearGradient(0, 0, W, H); ['#F7E7C1', '#9C7A3C', '#F3DCA8', '#8A6A30'].forEach((col, i) => gold.addColorStop(i / 3, col));
+  g.strokeStyle = gold; g.lineWidth = 8; g.strokeRect(34, 34, W - 68, H - 68); g.lineWidth = 2; g.strokeRect(58, 58, W - 116, H - 116);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#E9C98F'; g.font = 'italic 44px Fraunces, Georgia, serif'; g.fillText('Entry pass, admits one', W / 2, 170);
+  let fs = 96; g.font = fs + 'px "Pinyon Script", cursive'; while (g.measureText('Toluwanimi & Olanrewaju').width > 900 && fs > 50) { fs -= 4; g.font = fs + 'px "Pinyon Script", cursive'; }
+  g.fillStyle = '#FFFCF6'; g.fillText('Toluwanimi & Olanrewaju', W / 2, 300);
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(250, 370, 580, 580, 24) : g.rect(250, 370, 580, 580); g.fill();
+  drawQR(g, p.code, 270, 390, 540);
+  g.fillStyle = '#FFFCF6'; g.font = '500 60px Fraunces, Georgia, serif'; g.fillText(p.name, W / 2, 1050, 940);
+  g.fillStyle = '#E9C98F'; g.font = '600 44px Jost, sans-serif'; g.fillText('Code ' + p.code, W / 2, 1125);
+  g.fillStyle = '#EBD3BE'; g.font = '38px Jost, sans-serif';
+  ['Saturday, 13 February 2027 · 1:00 PM', 'Trenchard Hall, University of Ibadan', 'Show this at the gate'].forEach((l, i) => g.fillText(l, W / 2, 1225 + i * 56));
+  g.fillStyle = '#E9C98F'; g.font = '600 36px Jost, sans-serif'; g.fillText('#CampToCovenant', W / 2, 1470);
+  return new Promise((ok) => c.toBlob(ok, 'image/png'));
+};
+$('save').onclick = async () => {
+  if (!current) return;
+  const btn = $('save'); busy(btn, true, 'Preparing...');
+  try {
+    const blob = await passImage(current), fname = 'Entry-pass-' + current.code + '.png';
+    const file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Entry pass' }).catch(() => {});
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } catch (e) {}
+  busy(btn, false);
+};
 
 // tilt
 const pass = $('pass'), sheen = $('sheen');

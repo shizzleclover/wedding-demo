@@ -3,65 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gate check-in</title>
-<meta name="claude:search" content="Gate check-in screen for ushers at a wedding. Shows the checked-in count, a camera viewfinder for scanning guests' entry passes, a large valid, already-used or invalid result, and a name search fallback. Demo with sample data.">
+<meta name="robots" content="noindex">
+<title>Gate check-in · Toluwanimi &amp; Olanrewaju</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Jost:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:#1C1214;color:#F6F1E8;font:16px/1.5 Jost,system-ui,sans-serif;display:flex;justify-content:center}
 .wrap{width:100%;max-width:440px;padding:22px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
-.vf{position:relative;height:290px;border-radius:20px;background:#2D2124;display:flex;align-items:center;justify-content:center;color:#B9ABA3;font-size:15px}
-.vf i{position:absolute;width:40px;height:40px;border:0 solid #E9C98F}
-.res{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px;transition:background .25s}
-.tabs{display:flex;gap:8px}
-.tabs button{flex:1;min-height:44px;border-radius:999px;border:1px solid #4A3A3E;background:transparent;color:#F6F1E8;font:600 14px Jost,sans-serif;cursor:pointer}
-.tabs button[aria-pressed=true]{border-color:#E9C98F}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #E9C98F;outline-offset:2px}
-input{min-height:50px;padding:0 16px;border:1px solid #4A3A3E;border-radius:12px;background:#2D2124;color:#F6F1E8;font:16px Jost,sans-serif}
+.vf{position:relative;height:300px;border-radius:20px;background:#2D2124;display:flex;align-items:center;justify-content:center;color:#B9ABA3;font-size:15px;overflow:hidden}
+.vf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf i{position:absolute;width:40px;height:40px;border:0 solid #E9C98F;z-index:1}
+.res{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px;transition:background .25s;background:#2D2124}
+.btn{min-height:50px;border-radius:999px;border:1px solid #E9C98F;background:#E9C98F;color:#1C1214;font:600 16px Jost,sans-serif;cursor:pointer;padding:0 22px}
+.btn.ghost{background:transparent;color:#F6F1E8;border-color:#4A3A3E}
+button:focus-visible,input:focus-visible{outline:2px solid #E9C98F;outline-offset:2px}
+input{min-height:50px;padding:0 16px;border:1px solid #4A3A3E;border-radius:12px;background:#2D2124;color:#F6F1E8;font:16px Jost,sans-serif;width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #33262A}
+.row b{display:block;font-weight:600}.row span{font-size:13px;color:#B9ABA3}
+.row button{min-height:40px;padding:0 16px;font-size:14px}
+.err{margin:0;color:#F6A5A5;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div style="display:flex;align-items:center;justify-content:space-between">
-    <div><div style="font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Gate check-in</div><div style="font:30px/1.1 'Pinyon Script',cursive">Lorem &amp; Ipsum</div></div>
-    <div style="text-align:right"><div style="font-size:26px;font-weight:700"><span id="cnt">212</span><span style="font-size:15px;color:#B9ABA3;font-weight:500"> / 500</span></div><div style="font-size:13px;color:#B9ABA3">checked in</div></div>
+    <div><div style="font-family:Fraunces,serif;font-style:italic;color:#E9C98F">Gate check-in</div><div style="font:28px/1.1 'Pinyon Script',cursive">Toluwanimi &amp; Olanrewaju</div></div>
+    <div style="text-align:right" id="countBox" hidden><div style="font-size:26px;font-weight:700"><span id="cnt">0</span><span style="font-size:15px;color:#B9ABA3;font-weight:500"> / <span id="tot">0</span></span></div><div style="font-size:13px;color:#B9ABA3">checked in</div></div>
   </div>
-  <div class="vf">
-    <i style="top:45px;left:70px;border-top-width:4px;border-left-width:4px;border-radius:10px 0 0 0"></i>
-    <i style="top:45px;right:70px;border-top-width:4px;border-right-width:4px;border-radius:0 10px 0 0"></i>
-    <i style="bottom:45px;left:70px;border-bottom-width:4px;border-left-width:4px;border-radius:0 0 0 10px"></i>
-    <i style="bottom:45px;right:70px;border-bottom-width:4px;border-right-width:4px;border-radius:0 0 10px 0"></i>
-    Point the camera at the guest's pass
+
+  <form id="login" style="display:flex;flex-direction:column;gap:12px;margin-top:20px">
+    <label style="display:flex;flex-direction:column;gap:6px;font-weight:500;color:#E9C98F">Gate PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Ask the couple or planner"></label>
+    <p class="err" id="lErr" hidden></p>
+    <button class="btn" type="submit">Unlock</button>
+  </form>
+
+  <div id="app" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="vf" id="vf">
+      <video id="cam" playsinline muted hidden></video>
+      <i style="top:45px;left:70px;border-top-width:4px;border-left-width:4px;border-radius:10px 0 0 0"></i>
+      <i style="top:45px;right:70px;border-top-width:4px;border-right-width:4px;border-radius:0 10px 0 0"></i>
+      <i style="bottom:45px;left:70px;border-bottom-width:4px;border-left-width:4px;border-radius:0 0 0 10px"></i>
+      <i style="bottom:45px;right:70px;border-bottom-width:4px;border-right-width:4px;border-radius:0 0 10px 0"></i>
+      <button class="btn" id="startCam" type="button" style="position:relative;z-index:2">Start camera</button>
+    </div>
+    <div class="res" id="res" aria-live="polite">
+      <div style="display:flex;align-items:center;gap:10px"><div id="mk" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:#4A3A3E">·</div><div id="hd" style="font-size:22px;font-weight:700">Ready</div></div>
+      <div id="nm" style="font-size:17px;font-weight:600"></div><div id="dt" style="font-size:15px">Point the camera at the guest's pass.</div>
+    </div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500;color:#E9C98F">Phone dead? Search by name, phone or code<input id="q" type="search" placeholder="e.g. Adebayo or 0803..." autocomplete="off"></label>
+    <div id="results"></div>
+    <button class="btn ghost" id="lock" type="button">Lock this device</button>
   </div>
-  <div class="res" id="res" aria-live="polite">
-    <div style="display:flex;align-items:center;gap:10px"><div id="mk" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px"></div><div id="hd" style="font-size:22px;font-weight:700"></div></div>
-    <div id="nm" style="font-size:17px;font-weight:600"></div><div id="dt" style="font-size:15px"></div>
-  </div>
-  <div class="tabs" role="group" aria-label="Preview a scan result"><button data-r="ok" aria-pressed="true">Valid</button><button data-r="used" aria-pressed="false">Used</button><button data-r="bad" aria-pressed="false">Invalid</button></div>
-  <label style="margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500;color:#E9C98F">Phone dead? Search by name or number<input type="search" placeholder="e.g. Lorem or 0803..."></label>
-  <p style="margin:0;font-size:13px;color:#B9ABA3;text-align:center">Demo screen with sample data. Tap the buttons to preview each scan result.</p>
 </div>
+<script src="vendor/jsQR.js"></script>
 <script>
 {
-const R = {
-  ok: { bg: '#CDEBD4', fg: '#0F3D1F', mk: '✓', hd: 'Welcome', nm: 'Lorem Ipsum', dt: 'Valid pass. Checked in just now.', v: 40 },
-  used: { bg: '#F8DDB0', fg: '#4A2A00', mk: '!', hd: 'Already checked in', nm: 'Lorem Ipsum', dt: 'Scanned at 4:12 PM at Gate A. Do not admit again.', v: [60, 50, 60] },
-  bad: { bg: '#F6C9C9', fg: '#5A0E0E', mk: '×', hd: 'Not on the list', nm: 'Unknown code', dt: 'This pass is invalid or was revoked by the couple.', v: [160] }
+const $ = (id) => document.getElementById(id);
+const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+let pin = localStorage.getItem('tl-gate-pin') || '';
+
+const api = async (data) => {
+  const r = await fetch('api/gate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-gate-pin': pin }, body: JSON.stringify(data) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { lock(); throw new Error(j.error || 'Wrong PIN.'); }
+  if (!r.ok) throw new Error(j.error || 'Network problem. Try again.');
+  return j;
 };
-const el = (id) => document.getElementById(id);
-const set = (k, vib) => {
-  const r = R[k];
-  el('res').style.background = r.bg; el('res').style.color = r.fg;
-  el('mk').style.background = r.fg; el('mk').style.color = r.bg; el('mk').textContent = r.mk;
-  el('hd').textContent = r.hd; el('nm').textContent = r.nm; el('dt').textContent = r.dt;
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === k)));
-  if (vib) { try { if (navigator.vibrate) navigator.vibrate(r.v); } catch (e) {} }
-  if (vib && k === 'ok') el('cnt').textContent = Number(el('cnt').textContent) + 1;
+const stats = (j) => { if (j && j.checkedIn != null) { $('cnt').textContent = j.checkedIn; $('tot').textContent = j.attending; $('countBox').hidden = false; } };
+const unlock = async () => {
+  try { stats(await api({ action: 'login' })); localStorage.setItem('tl-gate-pin', pin); $('login').hidden = true; $('app').hidden = false; $('lErr').hidden = true; }
+  catch (e) { $('lErr').textContent = e.message; $('lErr').hidden = false; }
 };
-document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => set(b.dataset.r, true)));
-set('ok', false);
+const lock = () => { pin = ''; localStorage.removeItem('tl-gate-pin'); $('app').hidden = true; $('login').hidden = false; $('countBox').hidden = true; stopCam(); };
+$('login').addEventListener('submit', (e) => { e.preventDefault(); pin = $('pin').value.trim(); unlock(); });
+$('lock').onclick = lock;
+if (pin) unlock();
+
+// result panel
+const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const LOOK = {
+  ok: ['#CDEBD4', '#0F3D1F', '✓', 'Welcome', (g) => 'Valid pass. Checked in just now.', 40],
+  used: ['#F8DDB0', '#4A2A00', '!', 'Already checked in', (g) => 'Scanned at ' + time(g.checkedInAt) + '. Do not admit again.', [60, 50, 60]],
+  bad: ['#F6C9C9', '#5A0E0E', '×', 'Not on the list', () => 'This code is not a valid pass.', [160]],
+  revoked: ['#F6C9C9', '#5A0E0E', '×', 'Pass revoked', () => 'The couple cancelled this pass. Send to the host.', [160]],
+  declined: ['#F6C9C9', '#5A0E0E', '×', 'Not attending', () => 'This guest RSVP\'d no. Send to the host.', [160]],
+  err: ['#2D2124', '#F6F1E8', '?', 'Could not check', (g, m) => m, [80]]
+};
+const showRes = (k, g, msg) => {
+  const L = LOOK[k];
+  $('res').style.background = L[0]; $('res').style.color = L[1];
+  $('mk').style.background = L[1]; $('mk').style.color = L[0]; $('mk').textContent = L[2];
+  $('hd').textContent = L[3]; $('nm').textContent = g ? g.name : (k === 'bad' ? 'Unknown code' : ''); $('dt').textContent = L[4](g, msg);
+  buzz(L[5]);
+};
+const checkIn = async (code) => {
+  try { const j = await api({ action: 'checkin', code }); stats(j); showRes(j.status, j.guest); }
+  catch (e) { showRes('err', null, e.message); }
+};
+
+// camera scanning: BarcodeDetector where available, jsQR otherwise
+let stream = null, timer = 0, lastCode = '', lastAt = 0, pauseUntil = 0;
+const video = $('cam'), grab = document.createElement('canvas'), gctx = grab.getContext('2d', { willReadFrequently: true });
+const detector = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+const read = async () => {
+  if (!stream || video.readyState < 2) return '';
+  if (detector) { try { const r = await detector.detect(video); return r[0] ? r[0].rawValue : ''; } catch (e) {} }
+  if (typeof jsQR !== 'function') return '';
+  const w = 480, h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
+  grab.width = w; grab.height = h; gctx.drawImage(video, 0, 0, w, h);
+  const r = jsQR(gctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+  return r ? r.data : '';
+};
+const tick = async () => {
+  if (!stream) return;
+  if (Date.now() > pauseUntil) {
+    const text = await read();
+    if (text && !(text === lastCode && Date.now() - lastAt < 5000)) { lastCode = text; lastAt = Date.now(); pauseUntil = Date.now() + 2500; await checkIn(text); }
+  }
+  timer = setTimeout(tick, 180);
+};
+const stopCam = () => { clearTimeout(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; video.hidden = true; $('startCam').hidden = false; };
+$('startCam').onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    video.srcObject = stream; await video.play(); video.hidden = false; $('startCam').hidden = true; tick();
+  } catch (e) { showRes('err', null, 'Camera blocked. Allow camera access in your browser settings, or use search below.'); }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
+
+// manual search
+let st = 0;
+$('q').addEventListener('input', () => {
+  clearTimeout(st);
+  st = setTimeout(async () => {
+    const q = $('q').value.trim(), box = $('results'); box.textContent = '';
+    if (q.length < 2) return;
+    try {
+      const { results } = await api({ action: 'search', q });
+      if (!results.length) { box.textContent = 'No match.'; return; }
+      results.forEach((g) => {
+        const row = document.createElement('div'); row.className = 'row';
+        const info = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+        b.textContent = g.name;
+        s.textContent = g.code + ' · ends ' + g.phoneEnd + (g.revoked ? ' · revoked' : !g.attending ? ' · said no' : g.checkedInAt ? ' · in at ' + time(g.checkedInAt) : '');
+        info.append(b, s);
+        const btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button'; btn.textContent = 'Admit';
+        btn.disabled = !!g.checkedInAt || g.revoked || !g.attending;
+        btn.onclick = async () => { await checkIn(g.code); $('q').dispatchEvent(new Event('input')); };
+        row.append(info, btn); box.append(row);
+      });
+    } catch (e) { box.textContent = e.message; }
+  }, 300);
+});
 }
 </script>
 </body>
