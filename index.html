@@ -123,6 +123,8 @@ footer .names{font-size:clamp(40px,11vw,60px)}
 #lb.on img{transform:none}
 #lb button{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,250,240,.16);color:#FBF6EC;font-size:28px;line-height:1;cursor:pointer}
 
+#mute{position:fixed;right:16px;bottom:16px;z-index:15;width:46px;height:46px;border-radius:50%;border:0;background:var(--plum);color:#FBF6EC;box-shadow:0 8px 24px rgba(40,20,10,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#mute[hidden]{display:none}
 @media (max-width:420px){.when b{font-size:54px;padding:0 12px}.when span{width:78px;font-size:10px}.panel{padding:40px 22px}.acct{font-size:34px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fade{opacity:1;transform:none}}
 </style>
@@ -150,10 +152,15 @@ footer .names{font-size:clamp(40px,11vw,60px)}
   </div>
   <div class="hint">
     <p style="font:italic 24px var(--serif);color:#F4EAD6">Tap the seal to open</p>
+    <p style="margin-top:6px;font-size:12px;letter-spacing:.12em;color:#D9C7D6">Best with sound on</p>
   </div>
 </div>
 
 
+<button id="mute" aria-label="Turn sound off" hidden>
+  <svg id="icoOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg id="icoOff" hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></svg>
+</button>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><img id="lbImg" alt="Toluwanimi and Olanrewaju"><button id="lbX" type="button" aria-label="Close photo">&times;</button></div>
 
 <main>
@@ -233,7 +240,7 @@ footer .names{font-size:clamp(40px,11vw,60px)}
         <a class="btn" href="rsvp.html">RSVP now</a>
         <a href="rsvp.html#find" class="small">Lost your entry pass? Find it</a>
         <hr class="rule">
-        <p class="small"><span id="seats">500</span> of <span id="seatCap">500</span> seats left</p>
+        <p class="small"><span id="seats">250</span> of <span id="seatCap">250</span> seats left</p>
         <p class="small">Questions? Inioluwa <a href="tel:+2348103857434">0810 385 7434</a> · Wale <a href="tel:+2348039792688">0803 979 2688</a></p>
       </div>
     </div>
@@ -295,6 +302,22 @@ document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click
 // gentle fade-in as sections scroll into view
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 }) : null;
 document.querySelectorAll('.fade').forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
+
+// music
+let audio = null, muted = false;
+const startAudio = () => {
+  if (audio) return;
+  audio = new Audio('music/song.mp3'); audio.loop = true; audio.volume = 0;
+  audio.play().catch(() => {});
+  let n = 0; const fi = setInterval(() => { n++; try { audio.volume = Math.min(0.7, n * 0.035); } catch (e) {} if (n >= 20) clearInterval(fi); }, 120);
+};
+document.addEventListener('visibilitychange', () => { if (!audio || muted) return; if (document.hidden) audio.pause(); else audio.play().catch(() => {}); });
+$('mute').addEventListener('click', () => {
+  if (!audio) { startAudio(); return; }
+  muted = !muted; audio.muted = muted;
+  if (!muted) audio.play().catch(() => {});
+  $('icoOn').hidden = muted; $('icoOff').hidden = !muted; $('mute').setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+});
 
 // ---------- 3D photo carousel: the couple's prints drift past as you scroll; tap one to open it ----------
 const T = window.THREE, cv = $('scene');
@@ -386,9 +409,9 @@ if (T && cv) build();
 // envelope
 $('seal').addEventListener('click', () => {
   const g = $('gate'); if (g.classList.contains('open')) return;
-  buzz([30, 40, 18]); g.classList.add('open');
+  buzz([30, 40, 18]); startAudio(); g.classList.add('open');
   setTimeout(() => g.classList.add('leave'), 2500);
-  setTimeout(() => { g.remove(); window.scrollTo(0, 0); buzz(12); }, 3100);
+  setTimeout(() => { g.remove(); $('mute').hidden = false; window.scrollTo(0, 0); buzz(12); }, 3100);
 });
 }
 </script>

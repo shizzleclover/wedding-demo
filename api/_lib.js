@@ -3,7 +3,7 @@
 const crypto = require('crypto');
 
 const ON_VERCEL = !!process.env.VERCEL;
-const DEFAULT_SEATS = Number(process.env.SEAT_LIMIT) || 500;
+const DEFAULT_SEATS = Number(process.env.SEAT_LIMIT) || 250;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (ON_VERCEL ? '' : 'password');
 const GATE_PIN = process.env.GATE_PIN || (ON_VERCEL ? '' : 'password');
 
