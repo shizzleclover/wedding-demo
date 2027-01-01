@@ -240,7 +240,6 @@ footer .names{font-size:clamp(40px,11vw,60px)}
         <a class="btn" href="rsvp.html">RSVP now</a>
         <a href="rsvp.html#find" class="small">Lost your entry pass? Find it</a>
         <hr class="rule">
-        <p class="small"><span id="seats">250</span> of <span id="seatCap">250</span> seats left</p>
         <p class="small">Questions? Inioluwa <a href="tel:+2348103857434">0810 385 7434</a> · Wale <a href="tel:+2348039792688">0803 979 2688</a></p>
       </div>
     </div>
@@ -279,10 +278,6 @@ const tick = () => {
   b[0].textContent = Math.floor(ms / 864e5); b[1].textContent = p(Math.floor(ms / 36e5) % 24); b[2].textContent = p(Math.floor(ms / 6e4) % 60);
 };
 tick(); setInterval(tick, 30000);
-
-// seats left (needs the backend; keeps the default text if it is not reachable)
-fetch('api/public').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => { $('seats').textContent = j.seatsLeft; $('seatCap').textContent = j.seatLimit; })
-  .catch((e) => console.warn('[api] public stats unavailable', e));
 
 // copy account number
 $('copy').addEventListener('click', () => {
