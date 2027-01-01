@@ -24,6 +24,17 @@ input{min-height:50px;padding:0 16px;border:1px solid #4A3A3E;border-radius:12px
 .row b{display:block;font-weight:600}.row span{font-size:13px;color:#B9ABA3}
 .row button{min-height:40px;padding:0 16px;font-size:14px}
 .err{margin:0;color:#F6A5A5;font-size:14px}
+#flash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center}
+#flash .ic{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:700}
+#flash .h{font-size:34px;font-weight:700;line-height:1.1}
+#flash .n{font-size:40px;font-weight:700;line-height:1.1;word-break:break-word}
+#flash .p{font-size:20px;font-weight:600;opacity:.85}
+#flash .d{font-size:18px;max-width:360px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#23402B;color:#CDEBD4}
+.pill.off{background:#4A2A00;color:#F8DDB0}
+.recent .row b{font-size:15px}
+.torch{position:absolute;right:12px;bottom:12px;z-index:3;min-height:44px;width:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
+.torch[aria-pressed=true]{background:#E9C98F;color:#1C1214}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -41,7 +52,9 @@ input{min-height:50px;padding:0 16px;border:1px solid #4A3A3E;border-radius:12px
   </form>
 
   <div id="app" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill" id="net">Online</span><span style="font-size:13px;color:#B9ABA3" id="rosterAt"></span></div>
     <div class="vf" id="vf">
+      <button class="torch" id="torch" type="button" aria-pressed="false" aria-label="Torch" hidden>&#9728;</button>
       <video id="cam" playsinline muted hidden></video>
       <i style="top:45px;left:70px;border-top-width:4px;border-left-width:4px;border-radius:10px 0 0 0"></i>
       <i style="top:45px;right:70px;border-top-width:4px;border-right-width:4px;border-radius:0 10px 0 0"></i>
@@ -53,68 +66,177 @@ input{min-height:50px;padding:0 16px;border:1px solid #4A3A3E;border-radius:12px
       <div style="display:flex;align-items:center;gap:10px"><div id="mk" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:#4A3A3E">·</div><div id="hd" style="font-size:22px;font-weight:700">Ready</div></div>
       <div id="nm" style="font-size:17px;font-weight:600"></div><div id="dt" style="font-size:15px">Point the camera at the guest's pass.</div>
     </div>
+    <div class="recent"><div style="font-size:15px;font-weight:500;color:#E9C98F">Recent scans</div><div id="recent"><p style="margin:6px 0 0;font-size:14px;color:#B9ABA3">None yet.</p></div></div>
     <label style="display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500;color:#E9C98F">Phone dead? Search by name, phone or code<input id="q" type="search" placeholder="e.g. Adebayo or 0803..." autocomplete="off"></label>
     <div id="results"></div>
     <button class="btn ghost" id="lock" type="button">Lock this device</button>
   </div>
 </div>
+<div id="flash" hidden role="alert"><div class="ic" id="fIc"></div><div class="h" id="fH"></div><div class="n" id="fN"></div><div class="p" id="fP"></div><div class="d" id="fD"></div><div style="font-size:14px;opacity:.7;margin-top:10px">Tap to continue</div></div>
 <script src="vendor/jsQR.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let pin = localStorage.getItem('tl-gate-pin') || '';
+let roster = J('tl-gate-roster', { guests: {}, at: null }), queue = J('tl-gate-queue', []), recent = [], serverStats = null;
 
 // Calls the backend; logs details to the browser console and gives people a readable message.
 const LOCAL = /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
 const NO_BACKEND = LOCAL ? 'The backend is not running. Stop "npx serve" and start the site with: node dev-server.js' : 'The check-in service is unavailable. Check the internet connection and try again.';
-const call = async (path, data, headers) => {
-  const url = 'api/' + path; let r;
-  try { r = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: JSON.stringify(data) }); }
-  catch (e) { console.error('[api] network error', url, e); throw Object.assign(new Error('Could not connect. Check your internet and try again.'), { status: 0 }); }
+const call = async (path, data, headers, ms) => {
+  const url = 'api/' + path; let r; const ctl = 'AbortController' in window ? new AbortController() : null, to = ctl && setTimeout(() => ctl.abort(), ms || 6000);
+  try { r = await fetch(url, { method: 'POST', signal: ctl && ctl.signal, headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: JSON.stringify(data) }); }
+  catch (e) { console.warn('[api] network error', url, e); throw Object.assign(new Error('No connection.'), { status: 0 }); }
+  finally { clearTimeout(to); }
   const text = await r.text(); let j = null; try { j = JSON.parse(text); } catch (e) {}
-  if (!j) { console.error('[api] backend not reachable', { url, status: r.status, body: text.slice(0, 200) }); throw Object.assign(new Error(NO_BACKEND), { status: r.status }); }
-  if (!r.ok) { console.error('[api] error', Object.assign({ url, status: r.status }, j)); throw Object.assign(new Error((j.error || 'Something went wrong. Please try again.') + (j.ref ? ' (ref ' + j.ref + ')' : '')), { status: r.status }); }
+  if (!j) { console.error('[api] backend not reachable', { url, status: r.status, body: text.slice(0, 200) }); throw Object.assign(new Error(NO_BACKEND), { status: r.status >= 500 ? 0 : r.status }); }
+  if (!r.ok) { console.error('[api] error', Object.assign({ url, status: r.status }, j)); throw Object.assign(new Error((j.error || 'Something went wrong. Please try again.') + (j.ref ? ' (ref ' + j.ref + ')' : '')), { status: r.status === 503 ? 0 : r.status }); }
   return j;
 };
-const api = async (data) => {
-  try { return await call('gate', data, { 'x-gate-pin': pin }); }
+const api = async (data, ms) => {
+  try { return await call('gate', data, { 'x-gate-pin': pin }, ms); }
   catch (e) { if (e.status === 401) lock(); throw e; }
 };
-const stats = (j) => { if (j && j.checkedIn != null) { $('cnt').textContent = j.checkedIn; $('tot').textContent = j.attending; $('countBox').hidden = false; } };
+
+// ---------- online / offline ----------
+let online = navigator.onLine !== false;
+const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const setNet = (on) => { online = on; paintNet(); };
+const paintNet = () => {
+  const n = $('net'); n.className = 'pill' + (online ? '' : ' off');
+  n.textContent = (online ? 'Online' : 'Offline, still scanning') + (queue.length ? ' · ' + queue.length + ' to sync' : '');
+  $('rosterAt').textContent = roster.at ? 'List updated ' + time(roster.at) : '';
+  const list = Object.values(roster.guests), att = list.filter((g) => g.attending && g.approved && !g.revoked).length, inn = list.filter((g) => g.checkedInAt).length;
+  const st = online && serverStats ? serverStats : { checkedIn: inn, attending: att };
+  $('cnt').textContent = st.checkedIn; $('tot').textContent = st.attending; $('countBox').hidden = false;
+};
+const stats = (j) => { if (j && j.checkedIn != null) { serverStats = { checkedIn: j.checkedIn, attending: j.attending }; paintNet(); } };
+const loadRoster = async () => {
+  try { const j = await api({ action: 'roster' }, 12000); const m = {}; j.guests.forEach((g) => { m[g.code] = g; }); queue.forEach((q) => { if (m[q.code] && !m[q.code].checkedInAt) m[q.code].checkedInAt = q.at; }); roster = { guests: m, at: j.at }; put('tl-gate-roster', roster); stats(j); setNet(true); }
+  catch (e) { if (e.status === 0) setNet(false); }
+};
+const sync = async () => {
+  if (!queue.length) return;
+  const items = queue.slice();
+  try {
+    const j = await api({ action: 'sync', items }, 15000);
+    queue = queue.filter((q) => !items.some((i) => i.code === q.code && i.at === q.at)); put('tl-gate-queue', queue);
+    j.results.forEach((r) => { if (r.status !== 'ok') addRecent({ status: 'warn', name: r.name || r.code, code: r.code, note: r.status === 'used' ? 'Admitted twice (offline). First in at ' + time(r.checkedInAt) : 'Was ' + r.status + ' when synced' }); });
+    stats(j); setNet(true); loadRoster();
+  } catch (e) { if (e.status === 0) setNet(false); }
+};
+addEventListener('online', () => { setNet(true); sync(); loadRoster(); });
+addEventListener('offline', () => setNet(false));
+setInterval(() => { if (!pin) return; if (queue.length) sync(); else loadRoster(); }, 30000);
+
+// ---------- login ----------
 const unlock = async () => {
-  try { stats(await api({ action: 'login' })); localStorage.setItem('tl-gate-pin', pin); $('login').hidden = true; $('app').hidden = false; $('lErr').hidden = true; }
-  catch (e) { $('lErr').textContent = e.message; $('lErr').hidden = false; }
+  try { stats(await api({ action: 'login' })); localStorage.setItem('tl-gate-pin', pin); $('login').hidden = true; $('app').hidden = false; $('lErr').hidden = true; loadRoster(); sync(); }
+  catch (e) {
+    if (e.status === 0 && pin && Object.keys(roster.guests).length) { $('login').hidden = true; $('app').hidden = false; setNet(false); return; } // offline but already set up on this phone
+    $('lErr').textContent = e.status === 0 ? 'No connection. Connect once to load the guest list.' : e.message; $('lErr').hidden = false;
+  }
 };
 const lock = () => { pin = ''; localStorage.removeItem('tl-gate-pin'); $('app').hidden = true; $('login').hidden = false; $('countBox').hidden = true; stopCam(); };
-$('login').addEventListener('submit', (e) => { e.preventDefault(); pin = $('pin').value.trim(); unlock(); });
-$('lock').onclick = lock;
+$('login').addEventListener('submit', (e) => { e.preventDefault(); pin = $('pin').value.trim(); sound.unlock(); unlock(); });
+$('lock').onclick = () => { if (queue.length && !confirm(queue.length + ' offline check-ins have not synced yet. Lock anyway? They stay saved on this phone.')) return; lock(); };
 if (pin) unlock();
 
-// result panel
-const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+// ---------- sound ----------
+const sound = (() => {
+  let ctx = null;
+  const unlock = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} };
+  const tone = (f, at, dur, type, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, ctx.currentTime + at); g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + dur); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + dur + 0.05); };
+  const play = (k) => { if (!ctx) return; try { if (k === 'ok') { tone(880, 0, 0.14, 'sine', 0.5); tone(1320, 0.15, 0.2, 'sine', 0.5); } else if (k === 'used') { [0, 0.18, 0.36].forEach((t) => tone(620, t, 0.12, 'square', 0.25)); } else { tone(160, 0, 0.5, 'sawtooth', 0.4); } } catch (e) {} };
+  return { unlock, play };
+})();
+
+// ---------- result: full screen flash, then back to scanning ----------
 const LOOK = {
-  ok: ['#CDEBD4', '#0F3D1F', '✓', 'Welcome', (g) => 'Valid pass. Checked in just now.', 40],
-  used: ['#F8DDB0', '#4A2A00', '!', 'Already checked in', (g) => 'Scanned at ' + time(g.checkedInAt) + '. Do not admit again.', [60, 50, 60]],
-  bad: ['#F6C9C9', '#5A0E0E', '×', 'Not on the list', () => 'This code is not a valid pass.', [160]],
-  revoked: ['#F6C9C9', '#5A0E0E', '×', 'Pass revoked', () => 'The couple cancelled this pass. Send to the host.', [160]],
-  declined: ['#F6C9C9', '#5A0E0E', '×', 'Not attending', () => 'This guest RSVP\'d no. Send to the host.', [160]],
-  err: ['#2D2124', '#F6F1E8', '?', 'Could not check', (g, m) => m, [80]]
+  ok: ['#1F7A3A', '#FFFFFF', '✓', 'Let them in', () => 'Valid pass. Checked in.', 40],
+  used: ['#E0A020', '#2A1700', '!', 'Already checked in', (g) => 'Came in at ' + time(g.checkedInAt) + '. Do not admit again.', [60, 50, 60]],
+  bad: ['#B3261E', '#FFFFFF', '×', 'Not on the list', (g, m) => m || 'This code is not a valid pass. Send to the host.', [300]],
+  revoked: ['#B3261E', '#FFFFFF', '×', 'Pass cancelled', () => 'The couple cancelled this pass. Send to the host.', [300]],
+  declined: ['#B3261E', '#FFFFFF', '×', 'Not attending', () => 'This guest RSVP\'d no. Send to the host.', [300]],
+  pending: ['#B3261E', '#FFFFFF', '×', 'Not approved', () => 'This RSVP was never approved. Send to the host.', [300]],
+  err: ['#4A3A3E', '#FFFFFF', '?', 'Could not check', (g, m) => m, [80]]
 };
-const showRes = (k, g, msg) => {
-  const L = LOOK[k];
-  $('res').style.background = L[0]; $('res').style.color = L[1];
-  $('mk').style.background = L[1]; $('mk').style.color = L[0]; $('mk').textContent = L[2];
-  $('hd').textContent = L[3]; $('nm').textContent = g ? g.name : (k === 'bad' ? 'Unknown code' : ''); $('dt').textContent = L[4](g, msg);
-  buzz(L[5]);
-};
-const checkIn = async (code) => {
-  try { const j = await api({ action: 'checkin', code }); stats(j); showRes(j.status, j.guest); }
-  catch (e) { showRes('err', null, e.message); }
+let flashT = 0;
+const hideFlash = () => { clearTimeout(flashT); $('flash').hidden = true; pauseUntil = Date.now() + 400; };
+$('flash').onclick = hideFlash;
+const showRes = (k, g, msg, offline) => {
+  const L = LOOK[k], f = $('flash');
+  f.style.background = L[0]; f.style.color = L[1];
+  $('fIc').style.background = L[1]; $('fIc').style.color = L[0]; $('fIc').textContent = L[2];
+  $('fH').textContent = L[3]; $('fN').textContent = g ? g.name : '';
+  $('fP').textContent = g && g.phoneEnd ? 'Phone ends ' + g.phoneEnd : '';
+  $('fD').textContent = L[4](g, msg) + (offline ? ' (Offline: saved, will sync.)' : '');
+  f.hidden = false; buzz(L[5]); sound.play(k);
+  clearTimeout(flashT); flashT = setTimeout(hideFlash, k === 'ok' ? 1500 : 3000);
+  pauseUntil = Date.now() + (k === 'ok' ? 1500 : 3000);
+  // small panel keeps the last result
+  $('res').style.background = L[0]; $('res').style.color = L[1]; $('mk').style.background = L[1]; $('mk').style.color = L[0]; $('mk').textContent = L[2];
+  $('hd').textContent = L[3]; $('nm').textContent = g ? g.name + (g.phoneEnd ? ' · ends ' + g.phoneEnd : '') : ''; $('dt').textContent = L[4](g, msg);
 };
 
-// camera scanning: BarcodeDetector where available, jsQR otherwise
-let stream = null, timer = 0, lastCode = '', lastAt = 0, pauseUntil = 0;
+// ---------- recent scans with undo ----------
+const addRecent = (r) => { recent.unshift(Object.assign({ at: new Date().toISOString() }, r)); recent = recent.slice(0, 5); paintRecent(); };
+const paintRecent = () => {
+  const box = $('recent'); box.textContent = '';
+  if (!recent.length) { box.innerHTML = '<p style="margin:6px 0 0;font-size:14px;color:#B9ABA3">None yet.</p>'; return; }
+  recent.forEach((r) => {
+    const row = document.createElement('div'); row.className = 'row';
+    const info = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
+    b.textContent = (r.status === 'ok' ? '✓ ' : r.status === 'warn' ? '⚠ ' : '× ') + r.name; sp.textContent = time(r.at) + ' · ' + (r.note || r.status) + (r.offline ? ' · offline' : '');
+    if (r.status === 'warn') b.style.color = '#F8DDB0';
+    info.append(b, sp); row.append(info);
+    if (r.status === 'ok' && !r.undone) {
+      const u = document.createElement('button'); u.className = 'btn ghost'; u.type = 'button'; u.textContent = 'Undo';
+      u.onclick = async () => {
+        u.disabled = true;
+        const q = queue.findIndex((x) => x.code === r.code);
+        if (q >= 0) { queue.splice(q, 1); put('tl-gate-queue', queue); }
+        else { try { stats(await api({ action: 'undo', code: r.code })); } catch (e) { u.disabled = false; alert(e.status === 0 ? 'No connection. Undo it from the admin page later.' : e.message); return; } }
+        if (roster.guests[r.code]) { roster.guests[r.code].checkedInAt = null; put('tl-gate-roster', roster); }
+        r.undone = true; r.note = 'undone'; r.status = 'x'; paintRecent(); paintNet();
+      };
+      row.append(u);
+    }
+    box.append(row);
+  });
+};
+
+// ---------- check in: online first, the saved list if the network is down ----------
+const codeOf = (t) => { const m = String(t || '').toUpperCase().match(/TO-[A-Z0-9]{6}/); return m ? m[0] : ''; };
+const offlineCheck = (code) => {
+  const g = roster.guests[code];
+  if (!g) return showRes('bad', null, 'Not in the saved list. If they RSVP\'d very recently, check again once online.', true);
+  const k = g.revoked ? 'revoked' : !g.attending ? 'declined' : !g.approved ? 'pending' : g.checkedInAt ? 'used' : 'ok';
+  if (k === 'ok') { g.checkedInAt = new Date().toISOString(); queue.push({ code, at: g.checkedInAt }); put('tl-gate-queue', queue); put('tl-gate-roster', roster); addRecent({ status: 'ok', name: g.name, code, offline: true, note: 'in' }); }
+  else if (k !== 'used') addRecent({ status: 'x', name: g.name, code, note: k });
+  showRes(k, g, '', true); paintNet();
+};
+const checkIn = async (raw) => {
+  const code = codeOf(raw);
+  if (!code) return showRes('bad', null, 'This QR is not a wedding pass.');
+  if (!online && Object.keys(roster.guests).length) return offlineCheck(code);
+  try {
+    const j = await api({ action: 'checkin', code }, 4000); stats(j); setNet(true);
+    if (j.guest) { roster.guests[code] = j.guest; put('tl-gate-roster', roster); }
+    if (j.status === 'ok') addRecent({ status: 'ok', name: j.guest.name, code, note: 'in' });
+    else if (j.status !== 'used') addRecent({ status: 'x', name: j.guest ? j.guest.name : code, code, note: j.status });
+    showRes(j.status, j.guest);
+  } catch (e) {
+    if (e.status === 0 && Object.keys(roster.guests).length) { setNet(false); return offlineCheck(code); }
+    showRes('err', null, e.message);
+  }
+};
+
+// ---------- camera: BarcodeDetector where available, jsQR otherwise ----------
+let stream = null, timer = 0, lastCode = '', lastAt = 0, pauseUntil = 0, wake = null, wantCam = false;
 const video = $('cam'), grab = document.createElement('canvas'), gctx = grab.getContext('2d', { willReadFrequently: true });
 const detector = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
 const read = async () => {
@@ -123,48 +245,57 @@ const read = async () => {
   if (typeof jsQR !== 'function') return '';
   const w = 480, h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
   grab.width = w; grab.height = h; gctx.drawImage(video, 0, 0, w, h);
-  const r = jsQR(gctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+  const r = jsQR(gctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
   return r ? r.data : '';
 };
 const tick = async () => {
   if (!stream) return;
   if (Date.now() > pauseUntil) {
     const text = await read();
-    if (text && !(text === lastCode && Date.now() - lastAt < 5000)) { lastCode = text; lastAt = Date.now(); pauseUntil = Date.now() + 2500; await checkIn(text); }
+    if (text && !(text === lastCode && Date.now() - lastAt < 6000)) { lastCode = text; lastAt = Date.now(); pauseUntil = Date.now() + 3000; await checkIn(text); }
   }
-  timer = setTimeout(tick, 180);
+  timer = setTimeout(tick, 150);
 };
-const stopCam = () => { clearTimeout(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; video.hidden = true; $('startCam').hidden = false; };
-$('startCam').onclick = async () => {
+const keepAwake = async () => { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} };
+const stopCam = (keepWanted) => { clearTimeout(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; video.hidden = true; $('startCam').hidden = false; $('torch').hidden = true; if (!keepWanted) wantCam = false; if (wake) { wake.release().catch(() => {}); wake = null; } };
+const startCam = async () => {
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-    video.srcObject = stream; await video.play(); video.hidden = false; $('startCam').hidden = true; tick();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = stream; await video.play(); video.hidden = false; $('startCam').hidden = true; wantCam = true; keepAwake(); tick();
+    const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+    if (caps.torch) { $('torch').hidden = false; $('torch').setAttribute('aria-pressed', 'false'); }
   } catch (e) { showRes('err', null, 'Camera blocked. Allow camera access in your browser settings, or use search below.'); }
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
+$('startCam').onclick = () => { sound.unlock(); startCam(); };
+$('torch').onclick = async () => {
+  const track = stream && stream.getVideoTracks()[0]; if (!track) return;
+  const on = $('torch').getAttribute('aria-pressed') !== 'true';
+  try { await track.applyConstraints({ advanced: [{ torch: on }] }); $('torch').setAttribute('aria-pressed', String(on)); } catch (e) {}
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stream) stopCam(true); } else if (wantCam && pin) startCam(); });
 
-// manual search
+// ---------- manual search (uses the saved list when offline) ----------
 let st = 0;
 $('q').addEventListener('input', () => {
   clearTimeout(st);
   st = setTimeout(async () => {
     const q = $('q').value.trim(), box = $('results'); box.textContent = '';
     if (q.length < 2) return;
-    try {
-      const { results } = await api({ action: 'search', q });
-      if (!results.length) { box.textContent = 'No match.'; return; }
-      results.forEach((g) => {
-        const row = document.createElement('div'); row.className = 'row';
-        const info = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
-        b.textContent = g.name;
-        s.textContent = g.code + ' · ends ' + g.phoneEnd + (g.revoked ? ' · revoked' : !g.attending ? ' · said no' : g.checkedInAt ? ' · in at ' + time(g.checkedInAt) : '');
-        info.append(b, s);
-        const btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button'; btn.textContent = 'Admit';
-        btn.disabled = !!g.checkedInAt || g.revoked || !g.attending;
-        btn.onclick = async () => { await checkIn(g.code); $('q').dispatchEvent(new Event('input')); };
-        row.append(info, btn); box.append(row);
-      });
-    } catch (e) { box.textContent = e.message; }
+    let results;
+    try { results = online ? (await api({ action: 'search', q })).results : null; } catch (e) { if (e.status !== 0) { box.textContent = e.message; return; } setNet(false); }
+    if (!results) { const l = q.toLowerCase(); results = Object.values(roster.guests).filter((g) => g.name.toLowerCase().includes(l) || g.code.toLowerCase().includes(l) || g.phoneEnd.includes(q)).slice(0, 15); }
+    if (!results.length) { box.textContent = 'No match.'; return; }
+    results.forEach((g) => {
+      const row = document.createElement('div'); row.className = 'row';
+      const info = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+      b.textContent = g.name;
+      s.textContent = g.code + ' · ends ' + g.phoneEnd + (g.revoked ? ' · cancelled' : !g.attending ? ' · said no' : !g.approved ? ' · not approved' : g.checkedInAt ? ' · in at ' + time(g.checkedInAt) : '');
+      info.append(b, s);
+      const btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button'; btn.textContent = 'Admit';
+      btn.disabled = !!g.checkedInAt || g.revoked || !g.attending || !g.approved;
+      btn.onclick = async () => { sound.unlock(); await checkIn(g.code); $('q').dispatchEvent(new Event('input')); };
+      row.append(info, btn); box.append(row);
+    });
   }, 300);
 });
 }

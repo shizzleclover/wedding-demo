@@ -1,20 +1,37 @@
 // POST /api/admin  (header x-admin-key)
 //   { action: 'list' }
+//   { action: 'approve', code }            -> approves and emails the pass
+//   { action: 'resend', code }             -> emails the pass again
 //   { action: 'update', code, revoked?, checkedIn? }
 //   { action: 'delete', code }
 //   { action: 'settings', seatLimit }
-const { route, send, fail, body, normCode, isAdmin, ADMIN_PASSWORD, store } = require('./_lib');
+const { route, send, fail, body, normCode, isAdmin, guard, approved, ADMIN_PASSWORD, store } = require('./_lib');
+const { sendPass } = require('./_mail');
 
 module.exports = route('admin', async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   if (!ADMIN_PASSWORD) return send(res, 503, { error: 'Set ADMIN_PASSWORD in the Vercel environment variables.' });
-  if (!isAdmin(req)) return send(res, 401, { error: 'Wrong password.' });
   try {
-    const b = await body(req), s = await store();
+    const s = await store();
+    if (!(await guard(req, res, s, 'admin', isAdmin(req)))) return;
+    const b = await body(req);
 
     if (b.action === 'list') {
       const [guests, settings] = await Promise.all([s.all(), s.settings()]);
       return send(res, 200, { guests, settings });
+    }
+
+    if (b.action === 'approve' || b.action === 'resend') {
+      const code = normCode(b.code); let g = code && (await s.byCode(code));
+      if (!g) return send(res, 404, { error: 'Guest not found.' });
+      if (g.revoked || !g.attending) return send(res, 400, { error: 'This guest is not attending.' });
+      if (b.action === 'approve' && !approved(g)) {
+        const [{ seatLimit }, taken] = await Promise.all([s.settings(), s.countAttending()]);
+        if (taken >= seatLimit) return send(res, 409, { error: 'All ' + seatLimit + ' seats are taken. Raise the seat limit first.' });
+        g = await s.update(code, { approved: true, approvedAt: new Date().toISOString() });
+      }
+      const mail = g.email ? await sendPass(g) : { ok: false, reason: 'No email on file. Send them the code ' + g.code + ' instead.' };
+      return send(res, 200, { guest: g, emailed: mail.ok, emailError: mail.ok ? undefined : mail.reason });
     }
 
     if (b.action === 'update') {

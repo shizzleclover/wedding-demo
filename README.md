@@ -39,3 +39,15 @@ To use the real database locally:
 - Revoking a guest in admin stops their pass and their "find my pass".
 - The camera needs https (Vercel gives you that) or localhost.
 - Photos: `photos/couple-*.jpg` are painted onto the prints on the 3D table (list in `PICS` in index.html).
+
+## Approval and email (Resend)
+
+New "yes" RSVPs wait for approval. The couple gets an email for each one, approves it on the admin page, and the guest is emailed their QR pass.
+
+Vercel environment variables:
+- `RESEND_API_KEY`: from resend.com
+- `COUPLE_EMAIL`: who gets the "new RSVP" emails (comma separated for more than one)
+- `RESEND_FROM`: e.g. `Tolu & Lanre <rsvp@toluandlanre.site>` once the domain is verified in Resend
+- `SITE_URL`: `https://toluandlanre.site`
+
+Until the domain is verified in Resend, it can only send to the Resend account's own email address.

@@ -30,6 +30,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 .screen{display:flex;flex-direction:column;gap:18px;flex:1;margin-top:22px}
 .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px}
 .err{margin:0;color:#9B1C1C;font-size:14px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @keyframes flipin{from{opacity:0;transform:perspective(900px) rotateY(-170deg) scale(.85)}to{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
 .flip{animation:flipin 1.2s cubic-bezier(.2,.8,.2,1) both;perspective:900px}
 .pass{position:relative;border-radius:10px;border:2px solid transparent;background:linear-gradient(var(--wine),var(--wine)) padding-box,linear-gradient(135deg,#F7E7C1,#9C7A3C,#F3DCA8,#8A6A30) border-box;color:var(--paper);padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;touch-action:none;will-change:transform}
@@ -53,6 +54,8 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
     <label>Phone number<input id="phone" type="tel" autocomplete="tel" placeholder="080..."><span style="font-weight:400;font-size:14px;color:var(--muted)">One RSVP per number. You will use it to find your pass later.</span></label>
     <div style="display:flex;flex-direction:column;gap:8px"><span style="font-weight:500;font-size:15px">Will you attend?</span>
       <div class="pick"><button type="button" id="yes" aria-pressed="true">Joyfully, yes</button><button type="button" id="no" aria-pressed="false">Sadly, no</button></div></div>
+    <label id="emailBox">Email<input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"><span style="font-weight:400;font-size:14px;color:var(--muted)">The couple approves each RSVP. Your entry pass is sent here once approved.</span></label>
+    <label class="hp" aria-hidden="true">Website<input id="website" tabindex="-1" autocomplete="off"></label>
     <label>A note for the couple<input id="note" placeholder="Wishes, prayers... (optional)"></label>
     <p class="err" id="err" hidden role="alert"></p>
     <p style="margin:0;font-size:14px;color:var(--muted)">Questions? Inioluwa <a href="tel:+2348103857434">0810 385 7434</a> · Wale <a href="tel:+2348039792688">0803 979 2688</a></p>
@@ -73,6 +76,14 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
     <button class="btn ghost" type="button" id="again" style="width:auto;padding:0 20px">Back to RSVP</button>
   </div>
 
+  <div class="screen" id="waiting" hidden style="justify-content:center;text-align:center;align-items:center">
+    <p class="label">RSVP received</p>
+    <h1>Thank you, <em id="wName">friend</em></h1>
+    <p style="margin:0;color:var(--muted)">The couple will look over your RSVP. Once it is approved, your entry pass will arrive by email at <b id="wEmail">your email</b>. Please check your spam folder too.</p>
+    <p style="margin:0;font-size:14px;color:var(--muted)">Questions? Inioluwa <a href="tel:+2348103857434">0810 385 7434</a> · Wale <a href="tel:+2348039792688">0803 979 2688</a></p>
+    <a class="btn ghost" href="index.html" style="width:auto;padding:0 20px">Back to the invitation</a>
+  </div>
+
   <div class="screen" id="passView" hidden>
     <div class="flip"><div class="pass" id="pass">
       <p style="margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;color:#E9C98F">Entry pass, admits one</p>
@@ -83,7 +94,8 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
       <div style="font-size:14px;line-height:1.5;color:#EBD3BE">Saturday, 13 February 2027 · 1:00 PM<br>Trenchard Hall, University of Ibadan<br>Show this at the gate</div>
       <div class="sheen" id="sheen" aria-hidden="true"></div>
     </div></div>
-    <p style="margin:0;font-size:15px;color:var(--muted);text-align:center">Tilt it, it is yours. Save it now: one pass, one person, and it stops working once scanned.</p>
+    <p style="margin:0;font-size:15px;color:var(--muted);text-align:center">Save it now: one pass, one person, and it stops working once scanned.</p>
+    <p style="margin:0;padding:12px 14px;border:1px solid #D9C6A8;border-radius:4px;background:var(--paper);font-size:14px;color:var(--wine-d);text-align:center">At the gate, turn your screen brightness all the way up. It makes the scan much faster.</p>
     <div class="foot"><button class="btn" type="button" id="save">Save pass image</button><a class="btn ghost" href="index.html">Back to the invitation</a></div>
   </div>
 </div>
@@ -92,10 +104,12 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 {
 const $ = (id) => document.getElementById(id);
 const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
-const show = (id) => { ['form', 'find', 'thanks', 'passView'].forEach((s) => { $(s).hidden = s !== id; }); scrollTo(0, 0); };
+const show = (id) => { ['form', 'find', 'thanks', 'waiting', 'passView'].forEach((s) => { $(s).hidden = s !== id; }); scrollTo(0, 0); };
 let attend = true;
-$('yes').onclick = () => { attend = true; $('yes').setAttribute('aria-pressed', 'true'); $('no').setAttribute('aria-pressed', 'false'); };
-$('no').onclick = () => { attend = false; $('no').setAttribute('aria-pressed', 'true'); $('yes').setAttribute('aria-pressed', 'false'); };
+$('yes').onclick = () => { attend = true; $('yes').setAttribute('aria-pressed', 'true'); $('no').setAttribute('aria-pressed', 'false'); $('emailBox').hidden = false; };
+$('no').onclick = () => { attend = false; $('no').setAttribute('aria-pressed', 'true'); $('yes').setAttribute('aria-pressed', 'false'); $('emailBox').hidden = true; };
+const shownAt = Date.now();
+const waiting = (name, email) => { $('wName').textContent = (name || '').split(' ')[0] || 'friend'; $('wEmail').textContent = email || 'your email'; show('waiting'); };
 
 // Calls the backend; logs details to the browser console and gives people a readable message.
 const LOCAL = /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
@@ -135,12 +149,15 @@ if (saved && saved.code) { $('mine').hidden = false; $('mine').onclick = () => o
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = $('name').value.trim(), phone = $('phone').value.trim();
+  const name = $('name').value.trim(), phone = $('phone').value.trim(), email = $('email').value.trim();
   if (!name || !phone) return err('err', 'Please add your name and phone number.');
+  if (attend && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return err('err', 'Please add a valid email address. Your pass will be sent there.');
   err('err'); busy($('send'), true, 'Sending...');
   try {
-    const p = await api('rsvp', { name, phone, attending: attend, note: $('note').value.trim() });
-    if (p.attending) openPass(p); else { try { localStorage.removeItem(KEY); } catch (e2) {} show('thanks'); }
+    const p = await api('rsvp', { name, phone, email, attending: attend, note: $('note').value.trim(), website: $('website').value, t: Date.now() - shownAt });
+    if (!p.attending) { try { localStorage.removeItem(KEY); } catch (e2) {} show('thanks'); }
+    else if (p.pending) waiting(p.name, email);
+    else openPass(p);
   } catch (x) { err('err', x.message); }
   busy($('send'), false);
 });
@@ -149,7 +166,7 @@ $('find').addEventListener('submit', async (e) => {
   const phone = $('fPhone').value.trim(), firstName = $('fName').value.trim();
   if (!phone || !firstName) return err('fErr', 'Please enter your phone number and first name.');
   err('fErr'); busy($('fSend'), true, 'Looking...');
-  try { openPass(await api('find', { phone, firstName })); } catch (x) { err('fErr', x.message); }
+  try { const p = await api('find', { phone, firstName }); if (p.pending) err('fErr', 'Your RSVP is still waiting for the couple to approve it. Your pass will be emailed to you once approved.'); else openPass(p); } catch (x) { err('fErr', x.message); }
   busy($('fSend'), false);
 });
 $('toFind').onclick = () => show('find'); $('toForm').onclick = () => show('form'); $('again').onclick = () => show('form');

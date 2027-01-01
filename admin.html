@@ -28,7 +28,8 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 th{font-weight:600;font-size:13px;color:var(--muted);background:#F8F0E2}
 td.note{max-width:260px;color:var(--muted)}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
-.yes{background:#DDEFE1;color:#0F3D1F}.no{background:#EEE3D3;color:#6E4A44}.in{background:#E3DAF0;color:#3F2A63}.rev{background:#F6D3D3;color:#5A0E0E}
+.yes{background:#DDEFE1;color:#0F3D1F}.no{background:#EEE3D3;color:#6E4A44}.in{background:#E3DAF0;color:#3F2A63}.rev{background:#F6D3D3;color:#5A0E0E}.pend{background:#F8E6B8;color:#5A3A00}
+.note2{color:var(--muted);font-size:13px;margin:0}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .err{color:#9B1C1C;margin:0}
 @media (max-width:760px){thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{border-bottom:6px solid var(--linen)}td{border:0;padding:6px 12px}td.note{max-width:none}}
@@ -46,15 +47,18 @@ td.note{max-width:260px;color:var(--muted)}
 
   <div id="app" hidden style="display:flex;flex-direction:column;gap:18px">
     <div class="tiles">
-      <div class="tile"><b id="tYes">0</b><span>Attending</span></div>
+      <div class="tile" style="outline:2px solid var(--gold)"><b id="tPend">0</b><span>Waiting for approval</span></div>
+      <div class="tile"><b id="tYes">0</b><span>Approved, attending</span></div>
+      <div class="tile"><b id="tOut">0</b><span>Not arrived yet</span></div>
       <div class="tile"><b id="tNo">0</b><span>Not attending</span></div>
       <div class="tile"><b id="tIn">0</b><span>Checked in</span></div>
       <div class="tile"><b id="tLeft">0</b><span>Seats left of <span id="tCap">0</span></span></div>
     </div>
     <form class="bar" id="seatForm"><label class="bar">Seat limit <input id="cap" type="number" min="1" style="width:110px"></label><button class="btn ghost" type="submit">Save</button><span id="capMsg" style="color:var(--muted)"></span></form>
-    <div class="bar"><input id="q" type="search" placeholder="Search name, phone or code" style="flex:1 1 240px"><select id="f"><option value="all">Everyone</option><option value="yes">Attending</option><option value="no">Not attending</option><option value="in">Checked in</option><option value="out">Attending, not in yet</option><option value="rev">Revoked</option></select></div>
+    <div class="bar"><input id="q" type="search" placeholder="Search name, phone or code" style="flex:1 1 240px"><select id="f"><option value="all">Everyone</option><option value="pend">Waiting for approval</option><option value="yes">Attending</option><option value="no">Not attending</option><option value="in">Checked in</option><option value="out">Attending, not in yet</option><option value="rev">Revoked</option></select></div>
     <p class="err" id="aErr" hidden></p>
-    <table><thead><tr><th>Guest</th><th>Phone</th><th>Code</th><th>Status</th><th>Note</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
+    <p id="okMsg" hidden style="margin:0;color:#0F3D1F;font-weight:500"></p>
+    <table><thead><tr><th>Guest</th><th>Contact</th><th>Code</th><th>Status</th><th>Note</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
   </div>
 </div>
 <script>
@@ -92,42 +96,51 @@ const logout = () => { key = ''; sessionStorage.removeItem('tl-admin'); $('app')
 $('login').addEventListener('submit', (e) => { e.preventDefault(); key = $('pw').value; login(); });
 $('out').onclick = logout; $('refresh').onclick = load;
 if (key) login();
-setInterval(() => { if (key && !document.hidden) load(); }, 30000);
+setInterval(() => { if (key && !document.hidden) load(); }, 10000);
+const okMsg = (m) => { $('okMsg').textContent = m || ''; $('okMsg').hidden = !m; if (m) setTimeout(() => { $('okMsg').hidden = true; }, 6000); };
+const isApproved = (g) => g.approved !== false;
+const mailed = (j) => { if (j.emailed) okMsg('Approved. Pass emailed to ' + j.guest.email + '.'); else aErr('Approved, but the email did not send: ' + j.emailError); };
 
 const when = (iso) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const match = (g) => {
   const q = $('q').value.trim().toLowerCase(), f = $('f').value;
   if (q && !(g.name.toLowerCase().includes(q) || g.phone.includes(q) || g.code.toLowerCase().includes(q))) return false;
-  if (f === 'yes') return g.attending && !g.revoked;
+  if (f === 'pend') return g.attending && !g.revoked && !isApproved(g);
+  if (f === 'yes') return g.attending && !g.revoked && isApproved(g);
   if (f === 'no') return !g.attending;
   if (f === 'in') return !!g.checkedInAt;
-  if (f === 'out') return g.attending && !g.revoked && !g.checkedInAt;
+  if (f === 'out') return g.attending && !g.revoked && isApproved(g) && !g.checkedInAt;
   if (f === 'rev') return !!g.revoked;
   return true;
 };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const act = (label, fn, ghost) => { const b = el('button', 'btn sm' + (ghost ? ' ghost' : ''), label); b.type = 'button'; b.onclick = async () => { b.disabled = true; try { await fn(); await load(); } catch (e) { aErr(e.message); } b.disabled = false; }; return b; };
 const render = () => {
-  const yes = guests.filter((g) => g.attending && !g.revoked).length;
+  const yes = guests.filter((g) => g.attending && !g.revoked && isApproved(g)).length;
+  $('tPend').textContent = guests.filter((g) => g.attending && !g.revoked && !isApproved(g)).length;
+  $('tOut').textContent = guests.filter((g) => g.attending && !g.revoked && isApproved(g) && !g.checkedInAt).length;
   $('tYes').textContent = yes; $('tNo').textContent = guests.filter((g) => !g.attending).length;
   $('tIn').textContent = guests.filter((g) => g.checkedInAt).length;
   $('tCap').textContent = settings.seatLimit; $('tLeft').textContent = Math.max(0, settings.seatLimit - yes);
   if (document.activeElement !== $('cap')) $('cap').value = settings.seatLimit;
   const body = $('rows'); body.textContent = '';
-  const list = guests.filter(match);
+  const list = guests.filter(match).sort((a, b) => (isApproved(a) || !a.attending || a.revoked ? 1 : 0) - (isApproved(b) || !b.attending || b.revoked ? 1 : 0));
   if (!list.length) { const tr = el('tr'), td = el('td', null, guests.length ? 'No guests match.' : 'No RSVPs yet.'); td.colSpan = 6; tr.append(td); body.append(tr); }
   list.forEach((g) => {
     const tr = el('tr');
     const who = el('td'); who.append(el('b', null, g.name), el('div', null, 'RSVP ' + when(g.createdAt)));
     const st = el('td');
-    st.append(g.revoked ? el('span', 'tag rev', 'Revoked') : g.attending ? el('span', 'tag yes', 'Attending') : el('span', 'tag no', 'Not attending'));
+    st.append(g.revoked ? el('span', 'tag rev', 'Revoked') : !g.attending ? el('span', 'tag no', 'Not attending') : !isApproved(g) ? el('span', 'tag pend', 'Waiting') : el('span', 'tag yes', 'Attending'));
     if (g.checkedInAt) { st.append(' ', el('span', 'tag in', 'In ' + when(g.checkedInAt))); }
     const acts = el('td'), box = el('div', 'acts');
-    if (g.attending && !g.revoked) box.append(g.checkedInAt ? act('Undo check-in', () => api({ action: 'update', code: g.code, checkedIn: false }), true) : act('Check in', () => api({ action: 'update', code: g.code, checkedIn: true })));
-    box.append(g.revoked ? act('Restore', () => api({ action: 'update', code: g.code, revoked: false }), true) : act('Revoke', () => api({ action: 'update', code: g.code, revoked: true }), true));
+    if (g.attending && !g.revoked && !isApproved(g)) box.append(act('Approve & email pass', async () => mailed(await api({ action: 'approve', code: g.code }))));
+    if (g.attending && !g.revoked && isApproved(g) && g.email) box.append(act('Resend pass', async () => { const j = await api({ action: 'resend', code: g.code }); if (j.emailed) okMsg('Pass sent again to ' + g.email + '.'); else aErr('Email did not send: ' + j.emailError); }, true));
+    if (g.attending && !g.revoked && isApproved(g)) box.append(g.checkedInAt ? act('Undo check-in', () => api({ action: 'update', code: g.code, checkedIn: false }), true) : act('Check in', () => api({ action: 'update', code: g.code, checkedIn: true })));
+    box.append(g.revoked ? act('Restore', () => api({ action: 'update', code: g.code, revoked: false }), true) : act(g.attending && !isApproved(g) ? 'Decline' : 'Revoke', () => api({ action: 'update', code: g.code, revoked: true }), true));
     box.append(act('Delete', async () => { if (confirm('Delete ' + g.name + '? This cannot be undone.')) await api({ action: 'delete', code: g.code }); }, true));
     acts.append(box);
-    tr.append(who, el('td', null, g.phone), el('td', null, g.code), st, el('td', 'note', g.note || ''), acts);
+    const contact = el('td'); contact.append(el('div', null, g.phone)); if (g.email) contact.append(el('p', 'note2', g.email));
+    tr.append(who, contact, el('td', null, isApproved(g) ? g.code : '(after approval)'), st, el('td', 'note', g.note || ''), acts);
     body.append(tr);
   });
 };
@@ -139,7 +152,7 @@ $('seatForm').addEventListener('submit', async (e) => {
 });
 $('csv').onclick = () => {
   const cell = (v) => { let s = v == null ? '' : String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const rows = [['Name', 'Phone', 'Code', 'Attending', 'Revoked', 'Checked in at', 'Note', 'RSVP at']].concat(guests.map((g) => [g.name, g.phone, g.code, g.attending ? 'yes' : 'no', g.revoked ? 'yes' : 'no', g.checkedInAt || '', g.note || '', g.createdAt]));
+  const rows = [['Name', 'Phone', 'Email', 'Code', 'Attending', 'Approved', 'Revoked', 'Checked in at', 'Note', 'RSVP at']].concat(guests.map((g) => [g.name, g.phone, g.email || '', g.code, g.attending ? 'yes' : 'no', isApproved(g) ? 'yes' : 'no', g.revoked ? 'yes' : 'no', g.checkedInAt || '', g.note || '', g.createdAt]));
   const blob = new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'guest-list.csv'; document.body.append(a); a.click(); a.remove();
 };
